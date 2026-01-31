@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de bord Admin – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+    }
+
+    .kpi-card {
+      background: var(--white);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-base);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--kpi-color, var(--primary-blue));
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-3);
+    }
+
+    .kpi-icon {
+      font-size: 2rem;
+      opacity: 0.8;
+    }
+
+    .kpi-label {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: var(--font-medium);
+    }
+
+    .kpi-value {
+      font-size: var(--text-5xl);
+      font-weight: var(--font-extrabold);
+      color: var(--neutral-900);
+      line-height: 1;
+      margin: var(--space-2) 0;
+    }
+
+    .kpi-trend {
+      display: flex;
+      align-items: center;
+      gap: var(--space-1);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+    }
+
+    .kpi-trend.up {
+      color: var(--primary-green);
+    }
+
+    .kpi-trend.down {
+      color: var(--status-rejected);
+    }
+
+    .chart-container {
+      background: var(--white);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .chart-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin: 0;
+    }
+
+    .chart-filters {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .chart-filter-btn {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--neutral-300);
+      background: var(--white);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .chart-filter-btn:hover {
+      border-color: var(--primary-blue);
+    }
+
+    .chart-filter-btn.active {
+      background: var(--primary-blue);
+      color: var(--white);
+      border-color: var(--primary-blue);
+    }
+
+    .data-table {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .table-header {
+      padding: var(--space-6);
+      border-bottom: 1px solid var(--neutral-200);
+    }
+
+    .table-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      margin: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    thead {
+      background: var(--neutral-50);
+    }
+
+    th {
+      padding: var(--space-4);
+      text-align: left;
+      font-size: var(--text-sm);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-700);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    td {
+      padding: var(--space-4);
+      border-top: 1px solid var(--neutral-100);
+    }
+
+    tbody tr {
+      transition: background var(--transition-base);
+    }
+
+    tbody tr:hover {
+      background: var(--neutral-50);
+    }
+
+    .quick-actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .quick-actions .btn {
+      padding: var(--space-2) var(--space-3);
+      font-size: var(--text-sm);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="admin-dashboard.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="admin-signalements.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="adminUser.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="adminAnnonces.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="adminNotif.html" class="sidebar-nav-item notification-badge" data-count="5">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+        <a href="#" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">⚙️</span>
+          <span>Paramètres</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="../login.html" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);"
+          onclick="logout()">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Tableau de bord Admin</h1>
+        </div>
+        <div class="dashboard-actions">
+          <button class="btn btn-outline" onclick="refreshData()">
+            <span>🔄</span>
+            <span>Actualiser</span>
+          </button>
+          <button class="btn btn-primary" onclick="window.location.href='admin-signalements.html'">
+            <span>📍</span>
+            <span>Voir tous les signalements</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI CARDS -->
+      <div class="kpi-grid animate-fadeInUp">
+        <div class="kpi-card" style="--kpi-color: var(--secondary-gold);">
+          <div class="kpi-header">
+            <div>
+              <div class="kpi-label">En attente</div>
+              <div class="kpi-value" id="kpiEnAttente">0</div>
+              <div class="kpi-trend up">
+                <span>↑</span>
+                <span>+3 aujourd'hui</span>
+              </div>
+            </div>
+            <div class="kpi-icon">⏳</div>
+          </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-color: var(--primary-blue);">
+          <div class="kpi-header">
+            <div>
+              <div class="kpi-label">En cours</div>
+              <div class="kpi-value" id="kpiEnCours">0</div>
+              <div class="kpi-trend">
+                <span>→</span>
+                <span>Stable</span>
+              </div>
+            </div>
+            <div class="kpi-icon">🔄</div>
+          </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-color: var(--primary-green);">
+          <div class="kpi-header">
+            <div>
+              <div class="kpi-label">Résolus</div>
+              <div class="kpi-value" id="kpiResolus">0</div>
+              <div class="kpi-trend up">
+                <span>↑</span>
+                <span>+12 cette semaine</span>
+              </div>
+            </div>
+            <div class="kpi-icon">✅</div>
+          </div>
+        </div>
+
+        <div class="kpi-card" style="--kpi-color: var(--status-rejected);">
+          <div class="kpi-header">
+            <div>
+              <div class="kpi-label">Rejetés</div>
+              <div class="kpi-value" id="kpiRejetes">0</div>
+              <div class="kpi-trend down">
+                <span>↓</span>
+                <span>-2 vs mois dernier</span>
+              </div>
+            </div>
+            <div class="kpi-icon">❌</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="animate-fadeInUp delay-100">
+        <div class="chart-container">
+          <div class="chart-header">
+            <h3 class="chart-title">Évolution des signalements</h3>
+            <div class="chart-filters">
+              <button class="chart-filter-btn active">7 jours</button>
+              <button class="chart-filter-btn">30 jours</button>
+              <button class="chart-filter-btn">12 mois</button>
+            </div>
+          </div>
+          <canvas id="signalementsTrendChart" height="80"></canvas>
+        </div>
+
+        <div
+          style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: var(--space-6); margin-bottom: var(--space-6);">
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3 class="chart-title">Par catégorie</h3>
+            </div>
+            <canvas id="categoriesChart" height="200"></canvas>
+          </div>
+
+          <div class="chart-container">
+            <div class="chart-header">
+              <h3 class="chart-title">Par quartier</h3>
+            </div>
+            <canvas id="quartiersChart" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT SIGNALEMENTS TABLE -->
+      <div class="data-table animate-fadeInUp delay-200">
+        <div class="table-header">
+          <h3 class="table-title">Signalements récents</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Quartier</th>
+              <th>Statut</th>
+              <th>Date</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="signalementsList">
+            <!-- Rows will be injected here -->
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        menuToggle.classList.toggle('active');
+      });
+    }
+
+    if (sidebarOverlay) {
+      sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        menuToggle.classList.remove('active');
+      });
+    }
+
+    // Load all signalements
+    let allSignalements = [];
+
+    // Collect from all users
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('signalements_')) {
+        const userSignalements = JSON.parse(localStorage.getItem(key)) || [];
+        allSignalements = allSignalements.concat(userSignalements);
+      }
+    });
+
+    // Also get global signalements
+    const globalSignalements = JSON.parse(localStorage.getItem('signalements')) || [];
+    allSignalements = allSignalements.concat(globalSignalements);
+
+    // Demo data if empty
+    if (allSignalements.length === 0) {
+      allSignalements = [
+        { id: 1, titre: 'Nid de poule Rue Principale', categorie: 'voirie', quartier: 'Djida', statut: 'En cours', date: '28 Jan 2026', urgence: 'Haute' },
+        { id: 2, titre: 'Éclairage défectueux', categorie: 'eclairage', quartier: 'Tomdè', statut: 'Résolu', date: '27 Jan 2026', urgence: 'Moyenne' },
+        { id: 3, titre: 'Ordures non collectées', categorie: 'dechets', quartier: 'Tchitchao', statut: 'En attente', date: '30 Jan 2026', urgence: 'Faible' },
+        { id: 4, titre: 'Fuite d\'eau', categorie: 'eau', quartier: 'Kpéré', statut: 'En cours', date: '29 Jan 2026', urgence: 'Haute' },
+        { id: 5, titre: 'Arbre tombé', categorie: 'environnement', quartier: 'Plateau', statut: 'Résolu', date: '26 Jan 2026', urgence: 'Moyenne' },
+        { id: 6, titre: 'Trottoir cassé', categorie: 'voirie', quartier: 'Djida', statut: 'En attente', date: '30 Jan 2026', urgence: 'Faible' },
+        { id: 7, titre: 'Lampadaire cassé', categorie: 'eclairage', quartier: 'Tomdè', statut: 'En cours', date: '29 Jan 2026', urgence: 'Moyenne' },
+        { id: 8, titre: 'Dépotoir sauvage', categorie: 'dechets', quartier: 'Tchitchao', statut: 'Résolu', date: '25 Jan 2026', urgence: 'Haute' },
+      ];
+    }
+
+    // Update KPIs
+    document.getElementById('kpiEnAttente').textContent = allSignalements.filter(s => s.statut === 'En attente').length;
+    document.getElementById('kpiEnCours').textContent = allSignalements.filter(s => s.statut === 'En cours').length;
+    document.getElementById('kpiResolus').textContent = allSignalements.filter(s => s.statut === 'Résolu').length;
+    document.getElementById('kpiRejetes').textContent = allSignalements.filter(s => s.statut === 'Rejeté').length;
+
+    // Render table
+    const tableBody = document.getElementById('signalementsList');
+
+    allSignalements.slice(-10).reverse().forEach(s => {
+      const row = document.createElement('tr');
+
+      const badgeClass = s.statut === 'Résolu' ? 'badge-resolved' :
+        s.statut === 'En cours' ? 'badge-progress' :
+          s.statut === 'Rejeté' ? 'badge-rejected' :
+            'badge-pending';
+
+      row.innerHTML = `
+    <td><strong>#${s.id}</strong></td>
+    <td>${s.titre}</td>
+    <td>${s.categorie || 'N/A'}</td>
+    <td>${s.quartier || 'N/A'}</td>
+    <td><span class="badge ${badgeClass}">${s.statut}</span></td>
+    <td>${s.date}</td>
+    <td>
+      <div class="quick-actions">
+        <button class="btn btn-sm btn-outline" onclick="viewSignalement(${s.id})">Voir</button>
+        <button class="btn btn-sm btn-primary" onclick="updateStatus(${s.id})">Traiter</button>
+      </div>
+    </td>
+  `;
+
+      tableBody.appendChild(row);
+    });
+
+    // Charts
+    const ctx1 = document.getElementById('signalementsTrendChart').getContext('2d');
+    new Chart(ctx1, {
+      type: 'line',
+      data: {
+        labels: ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'],
+        datasets: [{
+          label: 'Nouveaux',
+          data: [12, 19, 8, 15, 22, 18, 14],
+          borderColor: '#FFB800',
+          backgroundColor: 'rgba(255, 184, 0, 0.1)',
+          tension: 0.4
+        }, {
+          label: 'Résolus',
+          data: [8, 12, 15, 10, 18, 14, 16],
+          borderColor: '#00A86B',
+          backgroundColor: 'rgba(0, 168, 107, 0.1)',
+          tension: 0.4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    const ctx2 = document.getElementById('categoriesChart').getContext('2d');
+    new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['Voirie', 'Éclairage', 'Déchets', 'Eau', 'Environnement'],
+        datasets: [{
+          data: [35, 25, 20, 12, 8],
+          backgroundColor: ['#0077BE', '#FFB800', '#00A86B', '#20B2AA', '#FF6B35']
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            position: 'bottom'
+          }
+        }
+      }
+    });
+
+    const ctx3 = document.getElementById('quartiersChart').getContext('2d');
+    new Chart(ctx3, {
+      type: 'bar',
+      data: {
+        labels: ['Djida', 'Tomdè', 'Tchitchao', 'Kpéré', 'Plateau'],
+        datasets: [{
+          label: 'Signalements',
+          data: [28, 22, 18, 15, 12],
+          backgroundColor: '#0077BE'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
+
+    // Functions
+    function viewSignalement(id) {
+      window.location.href = `admin-signalDetail.html?id=${id}`;
+    }
+
+    function updateStatus(id) {
+      showToast('Fonctionnalité en développement', 'info');
+    }
+
+    function refreshData() {
+      showToast('Données actualisées !', 'success');
+      setTimeout(() => location.reload(), 1000);
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    }
+
+    // Protection
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+      window.location.href = '../login.html';
+    } else if (currentUser.role !== 'admin') {
+      window.location.href = '../citoyen/citoyen-dashboard.html';
+    }
+  </script>
+
+</body>
+
+</html>

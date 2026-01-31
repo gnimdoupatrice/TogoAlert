@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Nouveau signalement – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+  <style>
+    .form-container {
+      max-width: 800px;
+      margin: 0 auto;
+      background: var(--white);
+      padding: var(--space-8);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .form-section {
+      margin-bottom: var(--space-8);
+    }
+
+    .form-section-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-4);
+      padding-bottom: var(--space-3);
+      border-bottom: 2px solid var(--neutral-100);
+    }
+
+    .file-upload-area {
+      border: 2px dashed var(--neutral-300);
+      border-radius: var(--radius-md);
+      padding: var(--space-6);
+      text-align: center;
+      cursor: pointer;
+      transition: all var(--transition-base);
+      margin-top: var(--space-2);
+    }
+
+    .file-upload-area:hover {
+      border-color: var(--primary-blue);
+      background: var(--neutral-50);
+    }
+
+    .file-upload-area.dragover {
+      border-color: var(--primary-green);
+      background: rgba(0, 168, 107, 0.05);
+    }
+
+    .file-preview {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+
+    .file-preview-item {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      aspect-ratio: 1;
+    }
+
+    .file-preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .file-preview-remove {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: var(--status-rejected);
+      color: var(--white);
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: var(--radius-full);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: var(--text-sm);
+    }
+
+    .radio-group {
+      display: flex;
+      gap: var(--space-4);
+      margin-top: var(--space-2);
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-3) var(--space-4);
+      border: 2px solid var(--neutral-300);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .radio-label:hover {
+      border-color: var(--primary-blue);
+    }
+
+    .radio-label input:checked+span {
+      font-weight: var(--font-semibold);
+    }
+
+    .radio-label:has(input:checked) {
+      border-color: var(--primary-blue);
+      background: rgba(0, 119, 190, 0.05);
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-2);
+      font-size: var(--text-sm);
+      line-height: var(--leading-relaxed);
+    }
+
+    .checkbox-label input {
+      margin-top: 4px;
+      width: auto;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: var(--space-3);
+      justify-content: flex-end;
+      margin-top: var(--space-8);
+      padding-top: var(--space-6);
+      border-top: 1px solid var(--neutral-100);
+    }
+
+    .char-count {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      text-align: right;
+      margin-top: var(--space-1);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="citoyen-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">🏠</span>
+          <span>Accueil</span>
+        </a>
+        <a href="citoyen-nvSignal.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Nouveau signalement</span>
+        </a>
+        <a href="citoyenmesSigal.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Mes signalements</span>
+        </a>
+        <a href="citoyenNotif.html" class="sidebar-nav-item notification-badge" data-count="3">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+        <a href="citoyenProfil.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">⚙️</span>
+          <span>Profil</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar">JK</div>
+          <div class="user-info">
+            <div class="user-name">Jean Kofi</div>
+            <div class="user-role">Citoyen</div>
+          </div>
+        </div>
+        <a href="../login.html" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);"
+          onclick="logout()">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Nouveau signalement</h1>
+        </div>
+      </div>
+
+      <!-- FORM CONTAINER -->
+      <div class="form-container animate-fadeInUp">
+        <form id="signalementForm" data-validate>
+
+          <!-- SECTION 1: INFORMATIONS GÉNÉRALES -->
+          <div class="form-section">
+            <h3 class="form-section-title">📋 Informations générales</h3>
+
+            <div class="form-group">
+              <label class="form-label" for="categorie">
+                Catégorie *
+              </label>
+              <select id="categorie" class="form-select" required>
+                <option value="">-- Sélectionner une catégorie --</option>
+                <option value="voirie">🚧 Voirie (routes, trottoirs)</option>
+                <option value="eclairage">💡 Éclairage public</option>
+                <option value="dechets">🗑️ Gestion des déchets</option>
+                <option value="eau">🚰 Eau et assainissement</option>
+                <option value="securite">🚨 Sécurité publique</option>
+                <option value="environnement">🌳 Environnement</option>
+                <option value="autre">📝 Autre</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="titre">
+                Titre du signalement *
+              </label>
+              <input type="text" id="titre" class="form-input" maxlength="80"
+                placeholder="Ex: Nid de poule Rue Principale" required>
+              <span class="form-hint">Soyez précis et concis (max 80 caractères)</span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="description">
+                Description détaillée *
+              </label>
+              <textarea id="description" class="form-textarea" rows="5" placeholder="Décrivez le problème en détail..."
+                minlength="20" maxlength="1000" required></textarea>
+              <div class="char-count">
+                <span id="charCount">0</span> / 1000 caractères
+              </div>
+            </div>
+          </div>
+
+          <!-- SECTION 2: LOCALISATION -->
+          <div class="form-section">
+            <h3 class="form-section-title">📍 Localisation</h3>
+
+            <div class="form-group">
+              <label class="form-label" for="quartier">
+                Quartier *
+              </label>
+              <select id="quartier" class="form-select" required>
+                <option value="">-- Sélectionner votre quartier --</option>
+                <option value="djida">Djida</option>
+                <option value="tomde">Tomdè</option>
+                <option value="tchitchao">Tchitchao</option>
+                <option value="kpere">Kpéré</option>
+                <option value="plateau">Plateau</option>
+                <option value="autre">Autre</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="adresse">
+                Adresse ou point de repère
+              </label>
+              <input type="text" id="adresse" class="form-input" placeholder="Ex: Devant l'école primaire">
+            </div>
+
+            <button type="button" id="geolocateBtn" class="btn btn-outline">
+              <span>📍</span>
+              <span>Utiliser ma position GPS</span>
+            </button>
+          </div>
+
+          <!-- SECTION 3: PHOTOS -->
+          <div class="form-section">
+            <h3 class="form-section-title">📷 Photos (optionnel)</h3>
+
+            <div class="file-upload-area" id="fileUploadArea">
+              <div style="font-size: 3rem; margin-bottom: var(--space-2);">📸</div>
+              <p style="margin: 0; color: var(--neutral-700);">
+                <strong>Cliquez pour ajouter des photos</strong> ou glissez-déposez
+              </p>
+              <p style="margin: var(--space-2) 0 0 0; font-size: var(--text-sm); color: var(--neutral-500);">
+                Maximum 3 photos (JPG, PNG)
+              </p>
+              <input type="file" id="photos" accept="image/png, image/jpeg" multiple style="display: none;">
+            </div>
+
+            <div class="file-preview" id="filePreview"></div>
+          </div>
+
+          <!-- SECTION 4: PRIORITÉ -->
+          <div class="form-section">
+            <h3 class="form-section-title">⚡ Niveau d'urgence</h3>
+
+            <div class="radio-group">
+              <label class="radio-label">
+                <input type="radio" name="urgence" value="Faible" checked>
+                <span>🟢 Faible</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="urgence" value="Moyenne">
+                <span>🟡 Moyenne</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="urgence" value="Haute">
+                <span>🔴 Haute</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- SECTION 5: CONSENTEMENT -->
+          <div class="form-section">
+            <label class="checkbox-label">
+              <input type="checkbox" id="rgpd" required>
+              <span>
+                J'accepte la collecte et le traitement de mes données conformément à la
+                <a href="../faq.html" style="color: var(--primary-blue);">politique de confidentialité</a>.
+              </span>
+            </label>
+          </div>
+
+          <!-- ACTIONS -->
+          <div class="form-actions">
+            <a href="citoyen-dashboard.html" class="btn btn-secondary">Annuler</a>
+            <button type="submit" class="btn btn-primary">
+              <span>✓</span>
+              <span>Soumettre le signalement</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        menuToggle.classList.toggle('active');
+      });
+    }
+
+    if (sidebarOverlay) {
+      sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        menuToggle.classList.remove('active');
+      });
+    }
+
+    // Character count
+    const description = document.getElementById('description');
+    const charCount = document.getElementById('charCount');
+
+    description.addEventListener('input', () => {
+      charCount.textContent = description.value.length;
+    });
+
+    // File upload
+    const fileUploadArea = document.getElementById('fileUploadArea');
+    const photosInput = document.getElementById('photos');
+    const filePreview = document.getElementById('filePreview');
+    let selectedFiles = [];
+
+    fileUploadArea.addEventListener('click', () => {
+      photosInput.click();
+    });
+
+    fileUploadArea.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.add('dragover');
+    });
+
+    fileUploadArea.addEventListener('dragleave', () => {
+      fileUploadArea.classList.remove('dragover');
+    });
+
+    fileUploadArea.addEventListener('drop', (e) => {
+      e.preventDefault();
+      fileUploadArea.classList.remove('dragover');
+      handleFiles(e.dataTransfer.files);
+    });
+
+    photosInput.addEventListener('change', (e) => {
+      handleFiles(e.target.files);
+    });
+
+    function handleFiles(files) {
+      const maxFiles = 3;
+      const newFiles = Array.from(files).slice(0, maxFiles - selectedFiles.length);
+
+      newFiles.forEach(file => {
+        if (file.type.startsWith('image/')) {
+          selectedFiles.push(file);
+          displayFilePreview(file);
+        }
+      });
+    }
+
+    function displayFilePreview(file) {
+      const reader = new FileReader();
+
+      reader.onload = (e) => {
+        const previewItem = document.createElement('div');
+        previewItem.className = 'file-preview-item';
+
+        previewItem.innerHTML = `
+      <img src="${e.target.result}" alt="Preview">
+      <button type="button" class="file-preview-remove" onclick="removeFile('${file.name}')">×</button>
+    `;
+
+        filePreview.appendChild(previewItem);
+      };
+
+      reader.readAsDataURL(file);
+    }
+
+    function removeFile(fileName) {
+      selectedFiles = selectedFiles.filter(f => f.name !== fileName);
+      updateFilePreview();
+    }
+
+    function updateFilePreview() {
+      filePreview.innerHTML = '';
+      selectedFiles.forEach(file => displayFilePreview(file));
+    }
+
+    // Geolocation
+    const geolocateBtn = document.getElementById('geolocateBtn');
+
+    geolocateBtn.addEventListener('click', () => {
+      if (navigator.geolocation) {
+        geolocateBtn.disabled = true;
+        geolocateBtn.innerHTML = '<span class="spinner spinner-sm"></span> <span>Localisation...</span>';
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            document.getElementById('adresse').value =
+              `GPS: ${pos.coords.latitude.toFixed(5)}, ${pos.coords.longitude.toFixed(5)}`;
+            showToast('Position GPS récupérée avec succès !', 'success');
+            geolocateBtn.disabled = false;
+            geolocateBtn.innerHTML = '<span>📍</span> <span>Position récupérée</span>';
+          },
+          () => {
+            showToast('Impossible de récupérer votre position', 'error');
+            geolocateBtn.disabled = false;
+            geolocateBtn.innerHTML = '<span>📍</span> <span>Utiliser ma position GPS</span>';
+          }
+        );
+      } else {
+        showToast('Géolocalisation non supportée par votre navigateur', 'error');
+      }
+    });
+
+    // Form submission
+    const form = document.getElementById('signalementForm');
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      // Get user
+      const user = JSON.parse(localStorage.getItem('currentUser')) || { email: 'demo@karaalert.tg' };
+
+      // Create signalement
+      const signalement = {
+        id: Date.now(),
+        titre: document.getElementById('titre').value,
+        description: document.getElementById('description').value,
+        categorie: document.getElementById('categorie').value,
+        quartier: document.getElementById('quartier').value,
+        adresse: document.getElementById('adresse').value,
+        statut: 'En attente',
+        date: new Date().toLocaleDateString('fr-FR'),
+        urgence: document.querySelector('input[name="urgence"]:checked').value,
+        owner: user.email
+      };
+
+      // Save to localStorage
+      const STORAGE_KEY = `signalements_${user.email}`;
+      const signalements = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      signalements.push(signalement);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(signalements));
+
+      // Also save to global signalements
+      const allSignalements = JSON.parse(localStorage.getItem('signalements')) || [];
+      allSignalements.push(signalement);
+      localStorage.setItem('signalements', JSON.stringify(allSignalements));
+
+      // Show success message
+      showToast(`Signalement créé avec succès ! (N° KAL-${signalement.id})`, 'success', 4000);
+
+      // Redirect after delay
+      setTimeout(() => {
+        window.location.href = 'citoyenmesSigal.html';
+      }, 2000);
+    });
+
+    // Logout function
+    function logout() {
+      localStorage.removeItem('currentUser');
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

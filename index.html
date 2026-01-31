@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>KARAALERT – Plateforme citoyenne</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="./assets/css/variables.css">
+  <link rel="stylesheet" href="./assets/css/base.css">
+  <link rel="stylesheet" href="./assets/css/layout.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+  <link rel="stylesheet" href="./assets/css/animations.css">
+
+  <style>
+    /* Hero Landing */
+    .hero-landing {
+      background: linear-gradient(135deg, #0077BE 0%, #00A86B 100%);
+      min-height: 600px;
+      padding: 100px 0 80px;
+      color: var(--white);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-left h1 {
+      font-size: var(--text-5xl);
+      font-weight: var(--font-extrabold);
+      line-height: 1.2;
+      margin-bottom: var(--space-4);
+      color: var(--white);
+    }
+
+    .hero-left p {
+      font-size: var(--text-lg);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-8);
+      opacity: 0.95;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: var(--space-4);
+      margin-bottom: var(--space-8);
+    }
+
+    .btn-outline-white {
+      background: transparent;
+      border: 2px solid var(--white);
+      color: var(--white);
+    }
+
+    .btn-outline-white:hover {
+      background: var(--white);
+      color: var(--primary-blue);
+    }
+
+    .platforms {
+      display: flex;
+      gap: var(--space-3);
+      align-items: center;
+    }
+
+    .platform-icon {
+      width: 32px;
+      height: 32px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .hero-right {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-illustration {
+      max-width: 500px;
+      width: 100%;
+      height: auto;
+      filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Features Section */
+    .features-section {
+      padding: 100px 0;
+      background: var(--neutral-50);
+    }
+
+    .features-section h2 {
+      text-align: center;
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-3);
+    }
+
+    .features-section>.container>p {
+      text-align: center;
+      color: var(--neutral-600);
+      max-width: 600px;
+      margin: 0 auto var(--space-12);
+    }
+
+    .features-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-8);
+    }
+
+    .feature-card {
+      background: var(--white);
+      padding: var(--space-8);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-md);
+      transition: all var(--transition-base);
+      text-align: center;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .feature-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto var(--space-4);
+      border-radius: var(--radius-full);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+    }
+
+    .feature-icon.green {
+      background: rgba(0, 168, 107, 0.1);
+      color: var(--primary-green);
+    }
+
+    .feature-icon.blue {
+      background: rgba(0, 119, 190, 0.1);
+      color: var(--primary-blue);
+    }
+
+    .feature-icon.orange {
+      background: rgba(255, 107, 53, 0.1);
+      color: var(--primary-orange);
+    }
+
+    .feature-card h3 {
+      font-size: var(--text-xl);
+      margin-bottom: var(--space-3);
+      color: var(--neutral-900);
+    }
+
+    .feature-card p {
+      color: var(--neutral-600);
+      line-height: var(--leading-relaxed);
+      margin-bottom: var(--space-4);
+    }
+
+    .feature-link {
+      color: var(--primary-blue);
+      font-weight: var(--font-semibold);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
+
+    .feature-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Stats Section */
+    .stats-section {
+      padding: 100px 0;
+      background: var(--white);
+    }
+
+    .stats-section h2 {
+      text-align: center;
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-3);
+    }
+
+    .stats-section>.container>p {
+      text-align: center;
+      color: var(--neutral-600);
+      max-width: 600px;
+      margin: 0 auto var(--space-12);
+    }
+
+    .stats-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-8);
+      text-align: center;
+    }
+
+    .stat-item {
+      padding: var(--space-6);
+    }
+
+    .stat-number {
+      font-size: var(--text-6xl);
+      font-weight: var(--font-extrabold);
+      line-height: 1;
+      margin-bottom: var(--space-2);
+    }
+
+    .stat-number.blue {
+      color: var(--primary-blue);
+    }
+
+    .stat-number.green {
+      color: var(--primary-green);
+    }
+
+    .stat-number.orange {
+      color: var(--secondary-gold);
+    }
+
+    .stat-number.red {
+      color: var(--primary-orange);
+    }
+
+    .stat-label {
+      font-size: var(--text-lg);
+      color: var(--neutral-700);
+      font-weight: var(--font-medium);
+    }
+
+    /* Partners Section */
+    .partners-section {
+      padding: 100px 0;
+      background: var(--neutral-50);
+    }
+
+    .partners-section h2 {
+      text-align: center;
+      font-size: var(--text-4xl);
+      margin-bottom: var(--space-3);
+    }
+
+    .partners-section>.container>p {
+      text-align: center;
+      color: var(--neutral-600);
+      margin-bottom: var(--space-12);
+    }
+
+    .partners-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--space-8);
+    }
+
+    .partner-logo {
+      background: var(--white);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100px;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-base);
+    }
+
+    .partner-logo:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-4px);
+    }
+
+    .partner-logo span {
+      font-weight: var(--font-bold);
+      color: var(--neutral-700);
+      font-size: var(--text-lg);
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: linear-gradient(135deg, #FF6B35 0%, #E63946 100%);
+      padding: 100px 0;
+      color: var(--white);
+      text-align: center;
+    }
+
+    .cta-section h2 {
+      font-size: var(--text-5xl);
+      font-weight: var(--font-extrabold);
+      margin-bottom: var(--space-4);
+      color: var(--white);
+    }
+
+    .cta-section p {
+      font-size: var(--text-lg);
+      max-width: 600px;
+      margin: 0 auto var(--space-8);
+      opacity: 0.95;
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: var(--space-4);
+      justify-content: center;
+    }
+
+    .btn-white {
+      background: var(--white);
+      color: var(--primary-orange);
+      border: none;
+    }
+
+    .btn-white:hover {
+      background: var(--neutral-100);
+    }
+
+    .btn-outline-white-cta {
+      background: transparent;
+      border: 2px solid var(--white);
+      color: var(--white);
+    }
+
+    .btn-outline-white-cta:hover {
+      background: var(--white);
+      color: var(--primary-orange);
+    }
+
+    /* Footer Dark */
+    .footer-dark {
+      background: #1a1a2e;
+      color: var(--white);
+      padding: 60px 0 20px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: var(--space-12);
+      margin-bottom: var(--space-12);
+    }
+
+    .footer-column h3 {
+      font-size: var(--text-lg);
+      margin-bottom: var(--space-4);
+      color: var(--white);
+    }
+
+    .footer-column p {
+      color: rgba(255, 255, 255, 0.7);
+      line-height: var(--leading-relaxed);
+    }
+
+    .footer-links {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: var(--space-2);
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: color var(--transition-base);
+    }
+
+    .footer-links a:hover {
+      color: var(--white);
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: var(--space-6);
+      text-align: center;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: var(--text-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+
+      .hero-buttons {
+        justify-content: center;
+      }
+
+      .platforms {
+        justify-content: center;
+      }
+
+      .features-grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid-4 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .partners-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-left h1 {
+        font-size: var(--text-3xl);
+      }
+
+      .hero-buttons {
+        flex-direction: column;
+      }
+
+      .stats-grid-4 {
+        grid-template-columns: 1fr;
+      }
+
+      .cta-buttons {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HEADER -->
+  <header class="header"
+    style="background: var(--white); box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 100;">
+    <div class="container"
+      style="display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) var(--space-6);">
+      <div style="display: flex; align-items: center; gap: var(--space-3);">
+        <img src="./assets/images/logo.png" alt="Logo" style="height: 40px;">
+        <strong style="font-size: var(--text-xl); color: var(--neutral-900);">KARAALERT</strong>
+      </div>
+      <nav style="display: flex; gap: var(--space-6); align-items: center;">
+        <a href="#features"
+          style="color: var(--neutral-700); text-decoration: none; font-weight: var(--font-medium);">Fonctionnalités</a>
+        <a href="#stats" style="color: var(--neutral-700); text-decoration: none; font-weight: var(--font-medium);">À
+          propos</a>
+        <a href="./pages/login.html" class="btn btn-outline"
+          style="border-width: 2px; font-weight: var(--font-semibold);">Connexion</a>
+        <a href="./pages/citoyen/citoyen-nvSignal.html" class="btn btn-primary"
+          style="font-weight: var(--font-semibold); box-shadow: var(--shadow-md);">Signaler</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO LANDING -->
+  <section class="hero-landing animate-fadeIn">
+    <div class="container hero-content">
+      <div class="hero-left animate-fadeInUp">
+        <h1>Recevez des alertes grâce à un outil sûr et sécurisé</h1>
+        <p>Votre plateforme citoyenne pour signaler et suivre les incidents urbains dans la ville de Kara. Ensemble,
+          améliorons notre cadre de vie.</p>
+
+        <div class="hero-buttons">
+          <a href="./pages/citoyen/citoyen-nvSignal.html" class="btn btn-primary btn-lg">
+            Commencer maintenant
+          </a>
+          <a href="#features" class="btn btn-outline-white btn-lg">
+            Voir les signalements
+          </a>
+        </div>
+
+        <div class="platforms">
+          <span style="color: rgba(255,255,255,0.8); font-size: var(--text-sm);">Disponible sur :</span>
+          <div class="platform-icon">🍎</div>
+          <div class="platform-icon">🤖</div>
+          <div class="platform-icon">🌐</div>
+        </div>
+      </div>
+
+      <div class="hero-right animate-fadeInUp delay-200">
+        <img
+          src="C:/Users/HP/.gemini/antigravity/brain/89dca3ff-6787-40c0-a683-2b9c8bbf74b5/hero_phone_illustration_1769821014558.png"
+          alt="App KARAALERT" class="hero-illustration">
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES SECTION -->
+  <section class="features-section" id="features">
+    <div class="container">
+      <h2 class="scroll-reveal">Un même portail sûr et sécurisé</h2>
+      <p class="scroll-reveal">Découvrez les fonctionnalités de KARAALERT, la solution de référence pour la gestion
+        urbaine participative.</p>
+
+      <div class="features-grid-3">
+        <div class="feature-card scroll-reveal">
+          <div class="feature-icon green"></div>
+          <h3>Portail professionnel</h3>
+          <p>Gérez vos signalements depuis une interface dédiée et professionnelle adaptée à vos besoins.</p>
+          <a href="#" class="feature-link">En savoir + →</a>
+        </div>
+
+        <div class="feature-card scroll-reveal delay-100">
+          <div class="feature-icon blue">👥</div>
+          <h3>Recensement et référencement</h3>
+          <p>Tous vos signalements sont recensés et référencés pour un suivi optimal et transparent.</p>
+          <a href="#" class="feature-link">En savoir + →</a>
+        </div>
+
+        <div class="feature-card scroll-reveal delay-200">
+          <div class="feature-icon orange">📊</div>
+          <h3>Suivi en continu</h3>
+          <p>Consultez en temps réel l'état de vos signalements et recevez des notifications à chaque étape.</p>
+          <a href="#" class="feature-link">En savoir + →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATISTIQUES -->
+  <section class="stats-section" id="stats">
+    <div class="container">
+      <h2 class="scroll-reveal">Quelques mots sur HUMUNDUS</h2>
+      <p class="scroll-reveal">Une plateforme qui fait la différence dans la vie quotidienne des citoyens de Kara</p>
+
+      <div class="stats-grid-4">
+        <div class="stat-item scroll-reveal">
+          <div class="stat-number blue" data-counter="2017">2017</div>
+          <div class="stat-label">Création</div>
+        </div>
+
+        <div class="stat-item scroll-reveal delay-100">
+          <div class="stat-number green" data-counter="538077">538,077</div>
+          <div class="stat-label">Utilisateurs</div>
+        </div>
+
+        <div class="stat-item scroll-reveal delay-200">
+          <div class="stat-number orange">+<span data-counter="200">200</span></div>
+          <div class="stat-label">Partenaires</div>
+        </div>
+
+        <div class="stat-item scroll-reveal delay-300">
+          <div class="stat-number red">+<span data-counter="350000">350,000</span></div>
+          <div class="stat-label">Signalements traités</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARTENAIRES -->
+  <section class="partners-section">
+    <div class="container">
+      <h2 class="scroll-reveal">Ils utilisent nos solutions</h2>
+      <p class="scroll-reveal">Des villes et organisations qui nous font confiance pour améliorer leur gestion urbaine
+      </p>
+
+      <div class="partners-grid">
+        <div class="partner-logo scroll-reveal"><span>Mairie de Kara</span></div>
+        <div class="partner-logo scroll-reveal delay-50"><span>Région Maritime</span></div>
+        <div class="partner-logo scroll-reveal delay-100"><span>Préfecture de Kara</span></div>
+        <div class="partner-logo scroll-reveal delay-150"><span>Commune de Kara</span></div>
+        <div class="partner-logo scroll-reveal delay-200"><span>TogoDigital</span></div>
+        <div class="partner-logo scroll-reveal delay-250"><span>SmartCities Togo</span></div>
+        <div class="partner-logo scroll-reveal delay-300"><span>Agence Urbaine</span></div>
+        <div class="partner-logo scroll-reveal delay-350"><span>Partenaire Local</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA SECTION -->
+  <section class="cta-section">
+    <div class="container">
+      <h2 class="animate-fadeInUp">Prêt à améliorer votre ville ?</h2>
+      <p class="animate-fadeInUp delay-100">Rejoignez des milliers de citoyens qui utilisent KARAALERT pour rendre leur
+        ville meilleure. C'est simple, rapide et gratuit.</p>
+
+      <div class="cta-buttons animate-fadeInUp delay-200">
+        <a href="./pages/citoyen/citoyen-nvSignal.html" class="btn btn-white btn-lg">
+          Commencer maintenant
+        </a>
+        <a href="#features" class="btn btn-outline-white-cta btn-lg">
+          En savoir plus
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER DARK -->
+  <footer class="footer-dark">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-column">
+          <div style="display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-4);">
+            <img src="./assets/images/logo.png" alt="Logo" style="height: 32px;">
+            <strong style="font-size: var(--text-xl);">KARAALERT</strong>
+          </div>
+          <p>Votre plateforme citoyenne pour signaler et suivre les incidents urbains dans la ville de Kara.</p>
+        </div>
+
+        <div class="footer-column">
+          <h3>Liens rapides</h3>
+          <ul class="footer-links">
+            <li><a href="#features">Fonctionnalités</a></li>
+            <li><a href="#stats">À propos</a></li>
+            <li><a href="./pages/citoyen/citoyen-dashboard.html">Dashboard</a></li>
+            <li><a href="./pages/faq.html">FAQ</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h3>Légal</h3>
+          <ul class="footer-links">
+            <li><a href="./pages/faq.html">Confidentialité</a></li>
+            <li><a href="./pages/faq.html">Conditions d'utilisation</a></li>
+            <li><a href="./pages/faq.html">Mentions légales</a></li>
+            <li><a href="./pages/contact.html">Contact</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h3>Contact</h3>
+          <ul class="footer-links">
+            <li>📧 contact@karaalert.tg</li>
+            <li>📞 (+228) 90 00 00 00</li>
+            <li> Kara, Togo</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>© 2026 KARAALERT - Tous droits réservés | Propulsé par HUMUNDUS</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- JavaScript -->
+  <script src="./assets/js/main.js"></script>
+
+</body>
+
+</html>

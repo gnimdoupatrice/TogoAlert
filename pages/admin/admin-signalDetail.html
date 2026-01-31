@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Détail signalement Admin – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/forms.css">
+
+  <style>
+    .admin-detail-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--space-6);
+    }
+
+    .detail-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+    }
+
+    .detail-header-admin {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-6);
+      border-bottom: 1px solid var(--neutral-100);
+    }
+
+    .status-select-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .admin-action-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+
+    .info-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .info-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--neutral-50);
+    }
+
+    .info-list li:last-child {
+      border-bottom: none;
+    }
+
+    .info-label {
+      color: var(--neutral-500);
+      font-weight: var(--font-medium);
+    }
+
+    .info-value {
+      color: var(--neutral-900);
+      font-weight: var(--font-semibold);
+      text-align: right;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-2);
+      margin-top: var(--space-4);
+    }
+
+    .gallery-item {
+      aspect-ratio: 1;
+      background: var(--neutral-100);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .comment-thread {
+      margin-top: var(--space-4);
+    }
+
+    .comment {
+      background: var(--neutral-50);
+      padding: var(--space-3);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-3);
+    }
+
+    .comment-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      margin-bottom: var(--space-1);
+    }
+
+    @media (max-width: 1024px) {
+      .admin-detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./admin-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="./admin-signalements.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="./adminUser.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="./adminAnnonces.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="./adminNotif.html" class="sidebar-nav-item notification-badge" data-count="5">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="#" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);" onclick="logout()">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header animate-fadeInDown">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <a href="./admin-signalements.html" style="text-decoration: none; color: var(--neutral-500);">← Retour</a>
+            <h1 class="dashboard-title">Signalement #<span id="headerId"></span></h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-detail-layout animate-fadeInUp">
+
+        <!-- LEFT: Main Info -->
+        <div class="detail-left">
+          <div class="detail-card">
+            <div class="detail-header-admin">
+              <div>
+                <h2 id="reportTitle" style="font-size: var(--text-xl); margin-bottom: var(--space-1);">Titre du
+                  signalement</h2>
+                <span id="reportDate" style="color: var(--neutral-500); font-size: var(--text-sm);">Reçu le 28/01/2026 à
+                  14:30</span>
+              </div>
+              <div class="status-select-wrapper">
+                <select id="statusSelect" class="form-select" onchange="updateStatus(this.value)">
+                  <option value="En attente">En attente</option>
+                  <option value="En cours">En cours</option>
+                  <option value="Résolu">Résolu</option>
+                  <option value="Rejeté">Rejeté</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="margin-bottom: var(--space-6);">
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-2);">Description</h3>
+              <p id="reportDesc" style="color: var(--neutral-700); line-height: 1.6;">
+                Description complète du signalement...
+              </p>
+            </div>
+
+            <div>
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-2);">Photos</h3>
+              <div class="gallery-grid" id="photoGallery">
+                <!-- Photos here -->
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Actions rapides</h3>
+            <div class="admin-action-bar">
+              <button class="btn btn-outline" onclick="assignAgent()">👤 Assigner agent</button>
+              <button class="btn btn-outline" onclick="contactReporter()">📧 Contacter citoyen</button>
+              <button class="btn btn-outline"
+                style="color: var(--status-rejected); border-color: var(--status-rejected);"
+                onclick="deleteReport()">🗑️ Supprimer</button>
+            </div>
+          </div>
+
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Journal & Commentaires internes</h3>
+            <div class="form-group">
+              <textarea id="commentInput" class="form-textarea"
+                placeholder="Ajouter un commentaire interne (invisible pour le citoyen)..."></textarea>
+              <button class="btn btn-primary btn-sm" style="margin-top: var(--space-2);" onclick="addComment()">Ajouter
+                note</button>
+            </div>
+            <div id="commentsSection" class="comment-thread">
+              <!-- Commentaires -->
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Meta Info -->
+        <div class="detail-right">
+
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Localisation</h3>
+            <div
+              style="background: var(--neutral-100); height: 150px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; margin-bottom: var(--space-2);">
+              <span style="font-size: 2rem;">🗺️</span>
+            </div>
+            <p id="reportLocation" style="font-size: var(--text-sm); color: var(--neutral-700); text-align: center;">
+              Ouaga 2000, Rue 12</p>
+          </div>
+
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Informations</h3>
+            <ul class="info-list">
+              <li>
+                <span class="info-label">Catégorie</span>
+                <span class="info-value" id="reportCategory">Voirie</span>
+              </li>
+              <li>
+                <span class="info-label">Priorité</span>
+                <span class="info-value priority-badge" style="color: var(--status-rejected);">Haute</span>
+              </li>
+              <li>
+                <span class="info-label">Assigné à</span>
+                <span class="info-value" id="assignedAgent">Non assigné</span>
+              </li>
+              <li>
+                <span class="info-label">Signaleur</span>
+                <span class="info-value">Jean Dupont</span>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    // Auth & Permissions check usually here
+
+    // Get ID
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+
+    // Get Data
+    const report = getReport(id);
+
+    if (report) {
+      document.getElementById('headerId').textContent = report.id;
+      document.getElementById('reportTitle').textContent = report.titre;
+      document.getElementById('reportDesc').textContent = report.description || 'Aucune description';
+      document.getElementById('reportDate').textContent = `Reçu le ${report.date}`;
+      document.getElementById('reportLocation').textContent = `${report.quartier} - ${report.adresse || ''}`;
+      document.getElementById('reportCategory').textContent = report.categorie;
+      document.getElementById('statusSelect').value = report.statut;
+
+      // Photos
+      const gallery = document.getElementById('photoGallery');
+      if (report.photos && report.photos.length) {
+        gallery.innerHTML = report.photos.map(p => `<div class="gallery-item"><img src="${p}"></div>`).join('');
+      } else {
+        gallery.innerHTML = '<div class="gallery-item"><div style="width:100%;height:100%;background:#f3f4f6;"></div></div>';
+      }
+    } else {
+      // Demo mode if not found
+      document.getElementById('headerId').textContent = id || '123';
+      document.getElementById('reportTitle').textContent = 'Signalement Test';
+      document.getElementById('reportDesc').textContent = 'Ceci est un signalement de démonstration car l\'ID n\'a pas été trouvé en local.';
+    }
+
+    function getReport(id) {
+      // Try global storage
+      const globalReports = JSON.parse(localStorage.getItem('signalements')) || [];
+      return globalReports.find(r => r.id === id);
+    }
+
+    function updateStatus(newStatus) {
+      // In real app, API call
+      if (report) {
+        report.statut = newStatus;
+        // Update local storage
+        const globalReports = JSON.parse(localStorage.getItem('signalements')) || [];
+        const index = globalReports.findIndex(r => r.id === id);
+        if (index !== -1) {
+          globalReports[index].statut = newStatus;
+          localStorage.setItem('signalements', JSON.stringify(globalReports));
+
+          // Also notify user (simulate)
+          notifyUser(report.email, `Le statut de votre signalement #${report.id} est maintenant : ${newStatus}`);
+        }
+      }
+      alert(`Statut mis à jour : ${newStatus}`);
+    }
+
+    function assignAgent() {
+      const agent = prompt("Nom de l'agent :");
+      if (agent) {
+        document.getElementById('assignedAgent').textContent = agent;
+        alert(`Assigné à ${agent}`);
+      }
+    }
+
+    function contactReporter() {
+      alert("Ouverture de l'outil email...");
+    }
+
+    function deleteReport() {
+      if (confirm("Êtes-vous sûr de vouloir supprimer ce signalement ?")) {
+        alert("Supprimé (simulation)");
+        window.location.href = './admin-signalements.html';
+      }
+    }
+
+    function addComment() {
+      const text = document.getElementById('commentInput').value;
+      if (!text) return;
+
+      const container = document.getElementById('commentsSection');
+      const div = document.createElement('div');
+      div.className = 'comment animate-fadeIn';
+      div.innerHTML = `
+      <div class="comment-meta">
+        <strong>Admin</strong>
+        <span>À l'instant</span>
+      </div>
+      <div>${text}</div>
+    `;
+      container.insertBefore(div, container.firstChild);
+      document.getElementById('commentInput').value = '';
+    }
+
+    function notifyUser(email, message) {
+      // Simulate notification
+      console.log(`Notification envoyée à ${email}: ${message}`);
+    }
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('active') || overlay.classList.toggle('active'));
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => sidebar.classList.remove('active') || overlay.classList.remove('active'));
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

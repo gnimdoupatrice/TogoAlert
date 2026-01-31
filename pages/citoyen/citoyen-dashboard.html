@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Tableau de bord – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+</head>
+
+<body>
+
+<!-- DASHBOARD LAYOUT -->
+<div class="dashboard-layout">
+  
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+      <h2 class="sidebar-title">KARAALERT</h2>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="citoyen-dashboard.html" class="sidebar-nav-item active">
+        <span class="sidebar-nav-icon">🏠</span>
+        <span>Accueil</span>
+      </a>
+      <a href="citoyen-nvSignal.html" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon"></span>
+        <span>Nouveau signalement</span>
+      </a>
+      <a href="citoyenmesSigal.html" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon">📊</span>
+        <span>Mes signalements</span>
+      </a>
+      <a href="citoyenNotif.html" class="sidebar-nav-item notification-badge" data-count="3">
+        <span class="sidebar-nav-icon">🔔</span>
+        <span>Notifications</span>
+      </a>
+      <a href="citoyenProfil.html" class="sidebar-nav-item">
+        <span class="sidebar-nav-icon">⚙️</span>
+        <span>Profil</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-menu">
+        <div class="user-avatar">JK</div>
+        <div class="user-info">
+          <div class="user-name">Jean Kofi</div>
+          <div class="user-role">Citoyen</div>
+        </div>
+      </div>
+      <a href="../login.html" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);" onclick="logout()">
+        Déconnexion
+      </a>
+    </div>
+  </aside>
+
+  <!-- SIDEBAR OVERLAY (Mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- MAIN CONTENT -->
+  <main class="dashboard-main">
+    
+    <!-- HEADER -->
+    <div class="dashboard-header">
+      <div>
+        <button class="menu-toggle" id="menuToggle">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <h1 class="dashboard-title">Bonjour, Jean ! 👋</h1>
+      </div>
+      <div class="dashboard-actions">
+        <a href="citoyen-nvSignal.html" class="btn btn-primary">
+          <span></span>
+          <span>Nouveau signalement</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- WELCOME CARD -->
+    <div class="welcome-card animate-fadeInUp">
+      <h2>Bienvenue sur votre tableau de bord</h2>
+      <p>Vous avez <strong id="enCoursCount">3</strong> signalements en cours de traitement</p>
+    </div>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid animate-fadeInUp delay-100">
+      <div class="stat-card">
+        <div class="stat-label">Total signalements</div>
+        <div class="stat-value" id="totalSignalements">12</div>
+        <div class="stat-trend up">↑ +2 ce mois</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">Résolus</div>
+        <div class="stat-value" style="color: var(--primary-green);" id="resolusSignalements">8</div>
+        <div class="stat-trend up">↑ 67%</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">En cours</div>
+        <div class="stat-value" style="color: var(--primary-blue);" id="enCoursSignalements">3</div>
+        <div class="stat-trend">→ Stable</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">En attente</div>
+        <div class="stat-value" style="color: var(--secondary-gold);" id="enAttenteSignalements">1</div>
+        <div class="stat-trend down">↓ -1</div>
+      </div>
+    </div>
+
+    <!-- RECENT SIGNALEMENTS -->
+    <div class="animate-fadeInUp delay-200">
+      <h2 style="margin-bottom: var(--space-6);">Mes derniers signalements</h2>
+      
+      <div class="signalements-list" id="signalementsList">
+        <!-- Signalements will be injected here -->
+      </div>
+    </div>
+
+  </main>
+
+</div>
+
+<!-- JavaScript -->
+<script src="../../assets/js/main.js"></script>
+<script>
+// Mobile menu toggle
+const menuToggle = document.getElementById('menuToggle');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+if (menuToggle) {
+  menuToggle.addEventListener('click', () => {
+    sidebar.classList.toggle('active');
+    sidebarOverlay.classList.toggle('active');
+    menuToggle.classList.toggle('active');
+  });
+}
+
+if (sidebarOverlay) {
+  sidebarOverlay.addEventListener('click', () => {
+    sidebar.classList.remove('active');
+    sidebarOverlay.classList.remove('active');
+    menuToggle.classList.remove('active');
+  });
+}
+
+// Load signalements from localStorage
+const signalements = JSON.parse(localStorage.getItem('signalements')) || [];
+
+// Update stats
+document.getElementById('totalSignalements').innerText = signalements.length || 12;
+document.getElementById('enCoursSignalements').innerText = signalements.filter(s => s.statut === 'En cours').length || 3;
+document.getElementById('resolusSignalements').innerText = signalements.filter(s => s.statut === 'Résolu').length || 8;
+document.getElementById('enAttenteSignalements').innerText = signalements.filter(s => s.statut === 'En attente').length || 1;
+document.getElementById('enCoursCount').innerText = signalements.filter(s => s.statut === 'En cours').length || 3;
+
+// Render signalements list
+const listContainer = document.getElementById('signalementsList');
+
+if (signalements.length === 0) {
+  // Show demo data
+  const demoSignalements = [
+    {
+      id: 1,
+      titre: 'Nid de poule Rue Principale',
+      description: 'Grand nid de poule devant l\'école primaire, dangereux pour les véhicules',
+      statut: 'En cours',
+      date: '28 Jan 2026',
+      quartier: 'Djida'
+    },
+    {
+      id: 2,
+      titre: 'Éclairage public défectueux',
+      description: 'Lampadaire éteint depuis 3 jours, zone sombre la nuit',
+      statut: 'Résolu',
+      date: '15 Jan 2026',
+      quartier: 'Tomdè'
+    },
+    {
+      id: 3,
+      titre: 'Ordures non collectées',
+      description: 'Accumulation de déchets depuis une semaine',
+      statut: 'En attente',
+      date: '30 Jan 2026',
+      quartier: 'Tchitchao'
+    }
+  ];
+
+  demoSignalements.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'signalement-card';
+    card.onclick = () => window.location.href = `citoyenSignalDetail.html?id=${s.id}`;
+    
+    const badgeClass = s.statut === 'Résolu' ? 'badge-resolved' : 
+                       s.statut === 'En cours' ? 'badge-progress' : 
+                       'badge-pending';
+    
+    card.innerHTML = `
+      <div class="signalement-header">
+        <div>
+          <h3 class="signalement-title">${s.titre}</h3>
+          <div class="signalement-meta">
+            <span class="signalement-meta-item">
+              <span>📅</span>
+              <span>${s.date}</span>
+            </span>
+            <span class="signalement-meta-item">
+              <span>📍</span>
+              <span>${s.quartier}</span>
+            </span>
+          </div>
+        </div>
+        <span class="badge ${badgeClass}">${s.statut}</span>
+      </div>
+      <p class="signalement-description">${s.description}</p>
+      <div class="signalement-footer">
+        <button class="btn btn-sm btn-ghost">Voir détails</button>
+      </div>
+    `;
+    
+    listContainer.appendChild(card);
+  });
+} else {
+  signalements.slice(-5).reverse().forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'signalement-card';
+    card.onclick = () => window.location.href = `citoyenSignalDetail.html?id=${s.id}`;
+    
+    const badgeClass = s.statut === 'Résolu' ? 'badge-resolved' : 
+                       s.statut === 'En cours' ? 'badge-progress' : 
+                       'badge-pending';
+    
+    card.innerHTML = `
+      <div class="signalement-header">
+        <div>
+          <h3 class="signalement-title">${s.titre || 'Signalement sans titre'}</h3>
+          <div class="signalement-meta">
+            <span class="signalement-meta-item">
+              <span>📅</span>
+              <span>${s.date}</span>
+            </span>
+          </div>
+        </div>
+        <span class="badge ${badgeClass}">${s.statut}</span>
+      </div>
+      <p class="signalement-description">${s.description || ''}</p>
+      <div class="signalement-footer">
+        <button class="btn btn-sm btn-ghost">Voir détails</button>
+      </div>
+    `;
+    
+    listContainer.appendChild(card);
+  });
+}
+
+// Logout function
+function logout() {
+  localStorage.removeItem('currentUser');
+  sessionStorage.clear();
+  window.location.href = '../login.html';
+}
+</script>
+
+</body>
+</html>

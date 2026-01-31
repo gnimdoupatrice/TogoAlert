@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Détail signalement – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+  <style>
+    .detail-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: var(--space-6);
+    }
+
+    .detail-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+    }
+
+    .detail-header {
+      border-bottom: 1px solid var(--neutral-100);
+      padding-bottom: var(--space-6);
+      margin-bottom: var(--space-6);
+    }
+
+    .detail-title {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-2);
+    }
+
+    .detail-meta {
+      display: flex;
+      gap: var(--space-4);
+      color: var(--neutral-600);
+      font-size: var(--text-sm);
+      align-items: center;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .gallery-item {
+      aspect-ratio: 16/9;
+      background: var(--neutral-100);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform var(--transition-base);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.05);
+    }
+
+    .map-container {
+      height: 250px;
+      background: var(--neutral-200);
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--neutral-600);
+      margin-bottom: var(--space-6);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .map-overlay {
+      position: absolute;
+      bottom: var(--space-4);
+      left: var(--space-4);
+      background: rgba(255, 255, 255, 0.9);
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      box-shadow: var(--shadow-md);
+    }
+
+    .timeline {
+      position: relative;
+      padding-left: var(--space-8);
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--neutral-200);
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: var(--space-8);
+    }
+
+    .timeline-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .timeline-dot {
+      position: absolute;
+      left: calc(var(--space-8) * -1 - 1px);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--neutral-300);
+      z-index: 1;
+    }
+
+    .timeline-item.active .timeline-dot {
+      border-color: var(--primary-blue);
+      background: var(--primary-blue);
+    }
+
+    .timeline-content h4 {
+      font-size: var(--text-base);
+      font-weight: var(--font-semibold);
+      margin-bottom: var(--space-1);
+    }
+
+    .timeline-date {
+      font-size: var(--text-sm);
+      color: var(--neutral-500);
+    }
+
+    @media (max-width: 1024px) {
+      .detail-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Citoyen</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./citoyen-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Tableau de bord</span>
+        </a>
+        <a href="./citoyen-nvSignal.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">➕</span>
+          <span>Nouveau signalement</span>
+        </a>
+        <a href="./citoyenmesSigal.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📂</span>
+          <span>Mes signalements</span>
+        </a>
+        <a href="./citoyenProfil.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👤</span>
+          <span>Mon profil</span>
+        </a>
+        <a href="./citoyenNotif.html" class="sidebar-nav-item notification-badge" data-count="3">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--primary-blue);">JD</div>
+          <div class="user-info">
+            <div class="user-name">Jean Dupont</div>
+            <div class="user-role">Citoyen</div>
+          </div>
+        </div>
+        <a href="#" onclick="logout()" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <div style="display: flex; align-items: center; gap: var(--space-2);">
+            <a href="./citoyenmesSigal.html" style="text-decoration: none; color: var(--neutral-500);">← Retour</a>
+            <h1 class="dashboard-title">Détail signalement #<span id="headerId"></span></h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-layout animate-fadeInUp">
+        <!-- LEFT COLUMN -->
+        <div class="detail-left">
+
+          <!-- INFO CARD -->
+          <div class="detail-card">
+            <div class="detail-header">
+              <div class="detail-meta" style="margin-bottom: var(--space-3);">
+                <span id="statusBadge" class="badge"></span>
+                <span id="categoryBadge" class="badge"
+                  style="background: var(--neutral-100); color: var(--neutral-700);"></span>
+                <span id="dateText"></span>
+              </div>
+              <h2 class="detail-title" id="reportTitle">Titre du signalement</h2>
+              <div class="detail-meta">
+                <span>📍 <span id="locationText">Localisation</span></span>
+              </div>
+            </div>
+
+            <div style="margin-bottom: var(--space-8);">
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Description</h3>
+              <p id="reportDesc" style="color: var(--neutral-700); line-height: 1.6;">
+                Description du signalement...
+              </p>
+            </div>
+
+            <div>
+              <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Photos jointes</h3>
+              <div class="gallery-grid" id="photoGallery">
+                <!-- Photos injected here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- COMMENTS CARD (Placeholder for future feature) -->
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-4);">Commentaires</h3>
+            <div class="form-group">
+              <textarea class="form-textarea" placeholder="Ajouter un commentaire..." rows="3"></textarea>
+            </div>
+            <button class="btn btn-primary btn-sm">Envoyer</button>
+          </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="detail-right">
+
+          <!-- MAP CARD -->
+          <div class="detail-card" style="padding: 0; overflow: hidden;">
+            <div class="map-container">
+              <!-- Simulated Map -->
+              <div style="text-align: center;">
+                <span style="font-size: 3rem;">🗺️</span>
+                <p>Carte interactive</p>
+              </div>
+              <div class="map-overlay" id="mapOverlayAddress">
+                Adresse...
+              </div>
+            </div>
+          </div>
+
+          <!-- TIMELINE CARD -->
+          <div class="detail-card">
+            <h3 style="font-size: var(--text-lg); margin-bottom: var(--space-6);">Suivi du traitement</h3>
+            <div class="timeline">
+
+              <div class="timeline-item active">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4>Signalement reçu</h4>
+                  <p class="timeline-date" id="dateReceived">Date</p>
+                  <p style="font-size: var(--text-sm); color: var(--neutral-600); margin-top: var(--space-1);">
+                    Votre signalement a été enregistré.
+                  </p>
+                </div>
+              </div>
+
+              <div class="timeline-item" id="timelineInProgress">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4>Prise en charge</h4>
+                  <p class="timeline-date">En attente</p>
+                </div>
+              </div>
+
+              <div class="timeline-item" id="timelineResolved">
+                <div class="timeline-dot"></div>
+                <div class="timeline-content">
+                  <h4>Résolution</h4>
+                  <p class="timeline-date">En attente</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    // Auth check
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) window.location.href = '../login.html';
+
+    // Get ID from URL
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get('id'));
+
+    // Elements
+    const headerId = document.getElementById('headerId');
+    const reportTitle = document.getElementById('reportTitle');
+    const reportDesc = document.getElementById('reportDesc');
+    const statusBadge = document.getElementById('statusBadge');
+    const categoryBadge = document.getElementById('categoryBadge');
+    const dateText = document.getElementById('dateText');
+    const locationText = document.getElementById('locationText');
+    const mapOverlayAddress = document.getElementById('mapOverlayAddress');
+    const photoGallery = document.getElementById('photoGallery');
+    const dateReceived = document.getElementById('dateReceived');
+
+    // Timeline items
+    const timelineInProgress = document.getElementById('timelineInProgress');
+    const timelineResolved = document.getElementById('timelineResolved');
+
+    // Fetch report
+    let report = null;
+
+    // 1. Try user specific
+    const userReports = JSON.parse(localStorage.getItem(`signalements_${currentUser.email}`)) || [];
+    report = userReports.find(r => r.id === id);
+
+    // 2. Try global if not found (fallback)
+    if (!report) {
+      const globalReports = JSON.parse(localStorage.getItem('signalements')) || [];
+      report = globalReports.find(r => r.id === id);
+
+      // 3. Demo fallback if strictly testing without data
+      if (!report && id === 1) {
+        report = {
+          id: 1,
+          titre: 'Nid de poule Rue Principale',
+          description: 'Un grand nid de poule s\'est formé suite aux dernières pluies.',
+          categorie: 'voirie',
+          quartier: 'Djida',
+          statut: 'En cours',
+          date: '28/01/2026',
+          adresse: 'Rue de la Paix, face Pharmacie'
+        };
+      }
+    }
+
+    if (report) {
+      // Fill data
+      headerId.textContent = report.id;
+      reportTitle.textContent = report.titre;
+      reportDesc.textContent = report.description || 'Aucune description.';
+
+      // Status Badge
+      statusBadge.textContent = report.statut;
+      statusBadge.className = `badge ${getStatusClass(report.statut)}`;
+
+      // Category
+      categoryBadge.textContent = `📂 ${report.categorie}`;
+
+      // Meta
+      dateText.textContent = `📅 ${report.date}`;
+      dateReceived.textContent = report.date;
+
+      // Location
+      const loc = report.adresse ? `${report.adresse}, ${report.quartier}` : report.quartier;
+      locationText.textContent = loc;
+      mapOverlayAddress.textContent = loc;
+
+      // Timeline Logic
+      if (report.statut === 'En cours') {
+        timelineInProgress.classList.add('active');
+        timelineInProgress.querySelector('.timeline-date').textContent = 'Aujourd\'hui';
+      } else if (report.statut === 'Résolu') {
+        timelineInProgress.classList.add('active');
+        timelineResolved.classList.add('active');
+        timelineInProgress.querySelector('.timeline-date').textContent = report.date; // Approx
+        timelineResolved.querySelector('.timeline-date').textContent = 'Aujourd\'hui';
+      } else if (report.statut === 'Rejeté') {
+        timelineInProgress.querySelector('h4').textContent = 'Rejeté';
+        timelineInProgress.classList.add('active');
+        timelineInProgress.querySelector('.timeline-dot').style.borderColor = 'var(--status-rejected)';
+        timelineInProgress.querySelector('.timeline-dot').style.backgroundColor = 'var(--status-rejected)';
+      }
+
+      // Photos
+      if (report.photos && report.photos.length > 0) {
+        // Real photos logic would go here
+        // For now placeholders
+        photoGallery.innerHTML = report.photos.map(p => `
+        <div class="gallery-item">
+          <img src="${p}" alt="Preuve">
+        </div>
+      `).join('');
+      } else {
+        photoGallery.innerHTML = `
+        <div class="gallery-item">
+          <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#f3f4f6; color:#9ca3af;">
+            Photo 1
+          </div>
+        </div>
+        <div class="gallery-item">
+          <div style="width:100%; height:100%; display:flex; align-items:center; justify-content:center; background:#f3f4f6; color:#9ca3af;">
+            Photo 2
+          </div>
+        </div>
+      `;
+      }
+
+    } else {
+      document.querySelector('.detail-layout').innerHTML = `
+      <div class="card" style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+        <h3>Signalement introuvable</h3>
+        <p>Ce signalement n'existe pas ou vous n'y avez pas accès.</p>
+        <a href="./citoyenmesSigal.html" class="btn btn-primary" style="margin-top: 1rem;">Retour aux signalements</a>
+      </div>
+    `;
+    }
+
+    function getStatusClass(status) {
+      if (status === 'Résolu') return 'badge-resolved';
+      if (status === 'En cours') return 'badge-progress';
+      if (status === 'Rejeté') return 'badge-rejected';
+      return 'badge-pending';
+    }
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Annonces – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/forms.css">
+
+  <style>
+    .announcement-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: var(--space-6);
+    }
+
+    .announce-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-base);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .announce-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .announce-header {
+      padding: var(--space-6);
+      padding-bottom: var(--space-2);
+    }
+
+    .announce-date {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: var(--space-2);
+      display: block;
+    }
+
+    .announce-title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+      margin-bottom: var(--space-2);
+    }
+
+    .announce-body {
+      padding: 0 var(--space-6) var(--space-6);
+      color: var(--neutral-600);
+      font-size: var(--text-sm);
+      flex: 1;
+      line-height: 1.6;
+    }
+
+    .announce-actions {
+      border-top: 1px solid var(--neutral-100);
+      padding: var(--space-4);
+      display: flex;
+      justify-content: flex-end;
+      gap: var(--space-2);
+      background: var(--neutral-50);
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      padding: var(--space-8);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .modal-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: var(--text-2xl);
+      cursor: pointer;
+      line-height: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./admin-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="./admin-signalements.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="./adminUser.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="./adminAnnonces.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="./adminNotif.html" class="sidebar-nav-item notification-badge" data-count="5">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="#" onclick="logout()" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header animate-fadeInDown">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Gestion des annonces</h1>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">
+          <span>➕</span>
+          <span>Nouvelle annonce</span>
+        </button>
+      </div>
+
+      <!-- ANNONCES GRID -->
+      <div class="announcement-grid animate-fadeInUp" id="annoncesGrid">
+        <!-- Injected via JS -->
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="annonceModal">
+    <div class="modal animate-fadeInUp">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Nouvelle annonce</h3>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <form id="annonceForm">
+        <input type="hidden" id="annonceId">
+
+        <div class="form-group">
+          <label class="form-label">Titre</label>
+          <input type="text" id="annonceTitle" class="form-input" placeholder="Ex: Travaux de voirie" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Contenu</label>
+          <textarea id="annonceContent" class="form-textarea" rows="4" placeholder="Détails de l'annonce..."
+            required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Date de publication</label>
+          <input type="date" id="annonceDate" class="form-input" required>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6);">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Publier</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    let annonces = [];
+    const grid = document.getElementById('annoncesGrid');
+
+    // Load Data
+    const storedAnnonces = localStorage.getItem('annonces');
+    if (storedAnnonces) {
+      annonces = JSON.parse(storedAnnonces);
+    } else {
+      // Demo data
+      annonces = [
+        { id: 1, titre: 'Travaux Rue de la Paix', contenu: 'Fermeture de la voie pour réparation du 10 au 15 Mars.', date: '2026-03-01' },
+        { id: 2, titre: 'Campagne de vaccination', contenu: 'Campagne gratuite au centre de santé communautaire.', date: '2026-02-28' },
+        { id: 3, titre: 'Conseil municipal', contenu: 'Réunion ouverte au public ce vendredi à 18h.', date: '2026-02-25' }
+      ];
+      saveAnnonces();
+    }
+
+    function renderAnnonces() {
+      grid.innerHTML = '';
+
+      if (annonces.length === 0) {
+        grid.innerHTML = '<p class="text-center" style="grid-column:1/-1;">Aucune annonce publiée.</p>';
+        return;
+      }
+
+      // Sort by date desc
+      const sorted = [...annonces].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      sorted.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'announce-card';
+        card.innerHTML = `
+        <div class="announce-header">
+          <span class="announce-date">📅 ${new Date(a.date).toLocaleDateString()}</span>
+          <h3 class="announce-title">${a.titre}</h3>
+        </div>
+        <div class="announce-body">
+          ${a.contenu}
+        </div>
+        <div class="announce-actions">
+          <button class="btn btn-outline btn-sm" onclick="editAnnonce(${a.id})">✏️</button>
+          <button class="btn btn-outline btn-sm" style="color:var(--status-rejected); border-color:var(--status-rejected);" onclick="deleteAnnonce(${a.id})">🗑️</button>
+        </div>
+      `;
+        grid.appendChild(card);
+      });
+    }
+
+    // Modal Logic
+    const modal = document.getElementById('annonceModal');
+    const form = document.getElementById('annonceForm');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function openModal(id = null) {
+      modal.classList.add('active');
+      if (id) {
+        const a = annonces.find(x => x.id === id);
+        modalTitle.textContent = 'Modifier annonce';
+        document.getElementById('annonceId').value = a.id;
+        document.getElementById('annonceTitle').value = a.titre;
+        document.getElementById('annonceContent').value = a.contenu;
+        document.getElementById('annonceDate').value = a.date;
+      } else {
+        modalTitle.textContent = 'Nouvelle annonce';
+        form.reset();
+        document.getElementById('annonceId').value = '';
+        document.getElementById('annonceDate').value = new Date().toISOString().split('T')[0];
+      }
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+    }
+
+    window.editAnnonce = function (id) {
+      openModal(id);
+    }
+
+    window.deleteAnnonce = function (id) {
+      if (confirm('Supprimer cette annonce ?')) {
+        annonces = annonces.filter(x => x.id !== id);
+        saveAnnonces();
+        renderAnnonces();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('annonceId').value;
+      const data = {
+        titre: document.getElementById('annonceTitle').value,
+        contenu: document.getElementById('annonceContent').value,
+        date: document.getElementById('annonceDate').value
+      };
+
+      if (id) {
+        // Edit
+        const index = annonces.findIndex(x => x.id == id);
+        if (index !== -1) annonces[index] = { ...annonces[index], ...data };
+      } else {
+        // Create
+        data.id = Date.now();
+        annonces.push(data);
+      }
+
+      saveAnnonces();
+      renderAnnonces();
+      closeModal();
+    });
+
+    function saveAnnonces() {
+      localStorage.setItem('annonces', JSON.stringify(annonces));
+    }
+
+    // Initial Render
+    renderAnnonces();
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('active') || overlay.classList.toggle('active'));
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => sidebar.classList.remove('active') || overlay.classList.remove('active'));
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion Utilisateurs – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/forms.css">
+
+  <style>
+    .user-toolbar {
+      background: var(--white);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-4);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .user-table-container {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--neutral-200);
+      color: var(--neutral-500);
+      font-weight: var(--font-semibold);
+      font-size: var(--text-sm);
+    }
+
+    td {
+      padding: var(--space-4);
+      border-bottom: 1px solid var(--neutral-100);
+      color: var(--neutral-900);
+      font-size: var(--text-sm);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .user-cell {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .user-avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary-blue-light);
+      color: var(--primary-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: var(--text-xs);
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: var(--text-xs);
+      font-weight: var(--font-medium);
+    }
+
+    .role-admin {
+      background: #e0e7ff;
+      color: #4338ca;
+    }
+
+    .role-agent {
+      background: #dcfce7;
+      color: #166534;
+    }
+
+    .role-citoyen {
+      background: #f3f4f6;
+      color: #4b5563;
+    }
+
+    .status-active {
+      color: var(--primary-green);
+      font-weight: 500;
+    }
+
+    .status-banned {
+      color: var(--status-rejected);
+      font-weight: 500;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: var(--space-1);
+      color: var(--neutral-500);
+      transition: color var(--transition-base);
+    }
+
+    .action-btn:hover {
+      color: var(--primary-blue);
+    }
+
+    .action-btn.delete:hover {
+      color: var(--status-rejected);
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      /* hidden by default */
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      padding: var(--space-8);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 500px;
+      box-shadow: var(--shadow-xl);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: var(--space-6);
+    }
+
+    .modal-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: var(--text-2xl);
+      cursor: pointer;
+      line-height: 1;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./admin-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="./admin-signalements.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="./adminUser.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="./adminAnnonces.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="./adminNotif.html" class="sidebar-nav-item notification-badge" data-count="5">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="#" onclick="logout()" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header animate-fadeInDown">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Gestion des utilisateurs</h1>
+        </div>
+        <button class="btn btn-primary" onclick="openModal()">
+          <span>➕</span>
+          <span>Ajouter utilisateur</span>
+        </button>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="user-toolbar animate-fadeInUp">
+        <div class="input-group" style="width: 300px;">
+          <input type="text" id="searchInput" placeholder="Rechercher nom, email..." class="form-input">
+        </div>
+        <div class="toolbar-actions">
+          <select id="roleFilter" class="form-select">
+            <option value="all">Tous les rôles</option>
+            <option value="admin">Administrateur</option>
+            <option value="agent">Agent</option>
+            <option value="citoyen">Citoyen</option>
+          </select>
+          <select id="statusFilter" class="form-select">
+            <option value="all">Tous les statuts</option>
+            <option value="actif">Actif</option>
+            <option value="banni">Banni</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TABLE -->
+      <div class="user-table-container animate-fadeInUp delay-100">
+        <table>
+          <thead>
+            <tr>
+              <th>Utilisateur</th>
+              <th>Email</th>
+              <th>Rôle</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <!-- Rows -->
+          </tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- USER MODAL -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal animate-fadeInUp">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Nouvel utilisateur</h3>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+      <form id="userForm">
+        <input type="hidden" id="userId">
+
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input type="text" id="userName" class="form-input" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="userEmail" class="form-input" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Rôle</label>
+          <select id="userRole" class="form-select">
+            <option value="citoyen">Citoyen</option>
+            <option value="agent">Agent Mairie</option>
+            <option value="admin">Administrateur</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Statut</label>
+          <select id="userStatus" class="form-select">
+            <option value="actif">Actif</option>
+            <option value="banni">Banni</option>
+          </select>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-6);">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    let users = [];
+    const tableBody = document.getElementById('userTableBody');
+    const searchInput = document.getElementById('searchInput');
+    const roleFilter = document.getElementById('roleFilter');
+    const statusFilter = document.getElementById('statusFilter');
+
+    // Load Data
+    const storedUsers = localStorage.getItem('users');
+    if (storedUsers) {
+      users = JSON.parse(storedUsers);
+    } else {
+      // Demo data
+      users = [
+        { id: 1, nom: 'Admin Kara', email: 'admin@kara.tg', role: 'admin', statut: 'actif' },
+        { id: 2, nom: 'Jean Dupont', email: 'jean.dupont@gmail.com', role: 'citoyen', statut: 'actif' },
+        { id: 3, nom: 'Agent Voirie', email: 'voirie@kara.tg', role: 'agent', statut: 'actif' },
+        { id: 4, nom: 'Utilisateur Suspendu', email: 'spam@mail.com', role: 'citoyen', statut: 'banni' }
+      ];
+      saveUsers();
+    }
+
+    function renderUsers() {
+      const term = searchInput.value.toLowerCase();
+      const roleF = roleFilter.value;
+      const statusF = statusFilter.value;
+
+      const filtered = users.filter(u => {
+        const matchSearch = u.nom.toLowerCase().includes(term) || u.email.toLowerCase().includes(term);
+        const matchRole = roleF === 'all' || u.role === roleF;
+        const matchStatus = statusF === 'all' || u.statut === statusF;
+        return matchSearch && matchRole && matchStatus;
+      });
+
+      tableBody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tableBody.innerHTML = '<tr><td colspan="5" style="text-align:center;">Aucun utilisateur trouvé</td></tr>';
+        return;
+      }
+
+      filtered.forEach(u => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+        <td>
+          <div class="user-cell">
+            <div class="user-avatar-sm">${getInitials(u.nom)}</div>
+            <span>${u.nom}</span>
+          </div>
+        </td>
+        <td>${u.email}</td>
+        <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+        <td><span class="${u.statut === 'actif' ? 'status-active' : 'status-banned'}">${u.statut}</span></td>
+        <td>
+          <button class="action-btn" onclick="editUser(${u.id})">✏️</button>
+          <button class="action-btn delete" onclick="deleteUser(${u.id})">🗑️</button>
+        </td>
+      `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function getInitials(name) {
+      return name.split(' ').map(n => n[0]).join('').toUpperCase().substring(0, 2);
+    }
+
+    // Modal Logic
+    const modal = document.getElementById('userModal');
+    const form = document.getElementById('userForm');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function openModal(userId = null) {
+      modal.classList.add('active');
+      if (userId) {
+        const user = users.find(u => u.id === userId);
+        modalTitle.textContent = 'Modifier utilisateur';
+        document.getElementById('userId').value = user.id;
+        document.getElementById('userName').value = user.nom;
+        document.getElementById('userEmail').value = user.email;
+        document.getElementById('userRole').value = user.role;
+        document.getElementById('userStatus').value = user.statut;
+      } else {
+        modalTitle.textContent = 'Nouvel utilisateur';
+        form.reset();
+        document.getElementById('userId').value = '';
+      }
+    }
+
+    function closeModal() {
+      modal.classList.remove('active');
+    }
+
+    window.editUser = function (id) {
+      openModal(id);
+    }
+
+    window.deleteUser = function (id) {
+      if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?')) {
+        users = users.filter(u => u.id !== id);
+        saveUsers();
+        renderUsers();
+      }
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('userId').value;
+      const userData = {
+        nom: document.getElementById('userName').value,
+        email: document.getElementById('userEmail').value,
+        role: document.getElementById('userRole').value,
+        statut: document.getElementById('userStatus').value
+      };
+
+      if (id) {
+        // Edit
+        const index = users.findIndex(u => u.id == id);
+        if (index !== -1) {
+          users[index] = { ...users[index], ...userData };
+        }
+      } else {
+        // Create
+        userData.id = Date.now();
+        users.push(userData);
+      }
+
+      saveUsers();
+      renderUsers();
+      closeModal();
+    });
+
+    function saveUsers() {
+      localStorage.setItem('users', JSON.stringify(users));
+    }
+
+    // Filter Listeners
+    searchInput.addEventListener('input', renderUsers);
+    roleFilter.addEventListener('change', renderUsers);
+    statusFilter.addEventListener('change', renderUsers);
+
+    // Initial Render
+    renderUsers();
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => sidebar.classList.toggle('active') || overlay.classList.toggle('active'));
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => sidebar.classList.remove('active') || overlay.classList.remove('active'));
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

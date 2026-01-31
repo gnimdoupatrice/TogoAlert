@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Mon Profil – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../../assets/css/forms.css">
+
+  <style>
+    .profile-layout {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: var(--space-6);
+    }
+
+    .profile-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-sm);
+      text-align: center;
+      position: sticky;
+      top: 100px;
+    }
+
+    .profile-avatar-container {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      margin: 0 auto var(--space-4);
+    }
+
+    .profile-avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--neutral-100);
+    }
+
+    .avatar-upload-btn {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      background: var(--primary-blue);
+      color: var(--white);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 2px solid var(--white);
+      transition: transform var(--transition-base);
+    }
+
+    .avatar-upload-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .profile-name {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-1);
+      color: var(--neutral-900);
+    }
+
+    .profile-role {
+      display: inline-block;
+      padding: 4px 12px;
+      background: var(--primary-blue-light);
+      color: var(--primary-blue);
+      border-radius: 20px;
+      font-size: var(--text-sm);
+      font-weight: var(--font-medium);
+      margin-bottom: var(--space-4);
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+      border-top: 1px solid var(--neutral-100);
+      padding-top: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .stat-box {
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: var(--text-2xl);
+      font-weight: var(--font-bold);
+      color: var(--neutral-900);
+    }
+
+    .stat-label {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+      text-transform: uppercase;
+    }
+
+    .settings-card {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-8);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-title {
+      font-size: var(--text-xl);
+      font-weight: var(--font-bold);
+      margin-bottom: var(--space-6);
+      padding-bottom: var(--space-4);
+      border-bottom: 1px solid var(--neutral-100);
+      color: var(--neutral-800);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-4);
+    }
+
+    @media (max-width: 1024px) {
+      .profile-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Citoyen</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./citoyen-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Tableau de bord</span>
+        </a>
+        <a href="./citoyen-nvSignal.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">➕</span>
+          <span>Nouveau signalement</span>
+        </a>
+        <a href="./citoyenmesSigal.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📂</span>
+          <span>Mes signalements</span>
+        </a>
+        <a href="./citoyenProfil.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">👤</span>
+          <span>Mon profil</span>
+        </a>
+        <a href="./citoyenNotif.html" class="sidebar-nav-item notification-badge" data-count="3">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--primary-blue);">JD</div>
+          <div class="user-info">
+            <div class="user-name">Jean Dupont</div>
+            <div class="user-role">Citoyen</div>
+          </div>
+        </div>
+        <a href="#" onclick="logout()" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header animate-fadeInDown">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Mon profil</h1>
+        </div>
+      </div>
+
+      <div class="profile-layout animate-fadeInUp">
+
+        <!-- LEFT: Profile Card -->
+        <div class="profile-card">
+          <div class="profile-avatar-container">
+            <img src="../../assets/images/avatar-placeholder.png" alt="Avatar" class="profile-avatar" id="avatarImg"
+              onerror="this.src='https://ui-avatars.com/api/?name=Jean+Dupont&background=0D8ABC&color=fff&size=128'">
+            <label class="avatar-upload-btn">
+              📷
+              <input type="file" id="avatarUpload" style="display: none;" accept="image/*">
+            </label>
+          </div>
+          <h2 class="profile-name" id="profileNameDisplay">Jean Dupont</h2>
+          <span class="profile-role">Citoyen Kara</span>
+
+          <div class="profile-stats">
+            <div class="stat-box">
+              <div class="stat-value" id="statTotal">0</div>
+              <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="statResolved" style="color: var(--primary-green);">0</div>
+              <div class="stat-label">Résolus</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: Settings Form -->
+        <div class="settings-card">
+          <h3 class="section-title">Informations personnelles</h3>
+          <form id="profileForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="firstName">Prénom</label>
+                <input type="text" id="firstName" class="form-input" value="Jean" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="lastName">Nom</label>
+                <input type="text" id="lastName" class="form-input" value="Dupont" required>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" class="form-input" value="jean.dupont@email.com" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="phone">Téléphone</label>
+                <input type="tel" id="phone" class="form-input" value="+228 90 00 00 00">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="address">Adresse</label>
+              <input type="text" id="address" class="form-input" placeholder="Votre quartier ou adresse...">
+            </div>
+
+            <h3 class="section-title" style="margin-top: var(--space-8);">Sécurité</h3>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="newPassword">Nouveau mot de passe</label>
+                <input type="password" id="newPassword" class="form-input" placeholder="Laisser vide si inchangé">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="confirmPassword">Confirmer mot de passe</label>
+                <input type="password" id="confirmPassword" class="form-input" placeholder="Répéter le mot de passe">
+              </div>
+            </div>
+
+            <h3 class="section-title" style="margin-top: var(--space-8);">Préférences</h3>
+
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: var(--space-2); cursor: pointer;">
+                <input type="checkbox" checked style="width: 18px; height: 18px;">
+                <span>Recevoir des notifications par email</span>
+              </label>
+            </div>
+            <div class="form-group">
+              <label style="display: flex; align-items: center; gap: var(--space-2); cursor: pointer;">
+                <input type="checkbox" style="width: 18px; height: 18px;">
+                <span>Recevoir des alertes SMS (Urgent)</span>
+              </label>
+            </div>
+
+            <div style="margin-top: var(--space-8); display: flex; justify-content: flex-end;">
+              <button type="button" class="btn btn-outline" style="margin-right: var(--space-3);"
+                onclick="window.history.back()">Annuler</button>
+              <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+            </div>
+          </form>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    const profileForm = document.getElementById('profileForm');
+    const avatarUpload = document.getElementById('avatarUpload');
+    const avatarImg = document.getElementById('avatarImg');
+    const profileNameDisplay = document.getElementById('profileNameDisplay');
+
+    // Load User Data
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) window.location.href = '../login.html';
+
+    // Fill form
+    document.getElementById('email').value = currentUser.email;
+    // Simulated split name for demo if stored as one string
+    // In real app, user object would serve this
+    const names = (currentUser.name || 'Jean Dupont').split(' ');
+    document.getElementById('firstName').value = names[0] || '';
+    document.getElementById('lastName').value = names.slice(1).join(' ') || '';
+    profileNameDisplay.textContent = currentUser.name || 'Utilisateur';
+
+    // Load Stats
+    const userReports = JSON.parse(localStorage.getItem(`signalements_${currentUser.email}`)) || [];
+    document.getElementById('statTotal').textContent = userReports.length;
+    document.getElementById('statResolved').textContent = userReports.filter(r => r.statut === 'Résolu').length;
+
+    // Handle Avatar Upload
+    avatarUpload.addEventListener('change', function (e) {
+      if (e.target.files && e.target.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          avatarImg.src = e.target.result;
+          // Save to local storage for persistence in demo
+          // In real app -> upload to server
+        }
+        reader.readAsDataURL(e.target.files[0]);
+      }
+    });
+
+    // Handle Form Submit
+    profileForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+
+      const newName = `${document.getElementById('firstName').value} ${document.getElementById('lastName').value}`;
+      const newPass = document.getElementById('newPassword').value;
+      const confirmPass = document.getElementById('confirmPassword').value;
+
+      if (newPass && newPass !== confirmPass) {
+        alert('Les mots de passe ne correspondent pas.');
+        return;
+      }
+
+      // Update current user
+      currentUser.name = newName;
+      currentUser.email = document.getElementById('email').value;
+
+      localStorage.setItem('currentUser', JSON.stringify(currentUser));
+      profileNameDisplay.textContent = newName;
+
+      // Show Toast (reusing from components logic or simple alert)
+      alert('Profil mis à jour avec succès !');
+    });
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

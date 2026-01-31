@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Notifications Admin – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+  <style>
+    .notif-toolbar {
+      background: var(--white);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .notif-tabs {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .notif-tab {
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-weight: var(--font-medium);
+      color: var(--neutral-600);
+      transition: all var(--transition-base);
+    }
+
+    .notif-tab.active {
+      background: var(--primary-blue-light);
+      color: var(--primary-blue);
+    }
+
+    .notif-tab:hover:not(.active) {
+      background: var(--neutral-100);
+    }
+
+    .notification-item {
+      background: var(--white);
+      padding: var(--space-4);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-3);
+      display: flex;
+      gap: var(--space-4);
+      transition: all var(--transition-base);
+      border-left: 4px solid transparent;
+      cursor: pointer;
+    }
+
+    .notification-item:hover {
+      transform: translateX(4px);
+    }
+
+    .notification-item.unread {
+      border-left-color: var(--primary-blue);
+      background: linear-gradient(to right, var(--primary-blue-light) 0%, var(--white) 15%);
+    }
+
+    .notif-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--neutral-100);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.2rem;
+    }
+
+    .notif-content {
+      flex: 1;
+    }
+
+    .notif-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: var(--space-1);
+    }
+
+    .notif-title {
+      font-weight: var(--font-semibold);
+      color: var(--neutral-900);
+    }
+
+    .notif-time {
+      font-size: var(--text-xs);
+      color: var(--neutral-500);
+    }
+
+    .notif-body {
+      color: var(--neutral-600);
+      font-size: var(--text-sm);
+      line-height: 1.5;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: var(--space-12);
+      color: var(--neutral-500);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="./admin-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="./admin-signalements.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="./adminUser.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="./adminAnnonces.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="./adminNotif.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+          <span class="badge"
+            style="background:var(--primary-orange); color:white; font-size:10px; margin-left:auto; display:none;"
+            id="sidebarBadge">0</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="#" onclick="logout()" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header animate-fadeInDown">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Notifications Admin</h1>
+        </div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="notif-toolbar animate-fadeInUp">
+        <div class="notif-tabs">
+          <div class="notif-tab active" onclick="filterNotifs('all')" id="tabAll">Toutes</div>
+          <div class="notif-tab" onclick="filterNotifs('unread')" id="tabUnread">Non lues</div>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="markAllRead()">
+          Marquer tout comme lu
+        </button>
+      </div>
+
+      <!-- LIST -->
+      <div id="notifList" class="animate-fadeInUp delay-100">
+        <!-- Notifications here -->
+      </div>
+
+      <div id="emptyState" class="empty-state" style="display: none;">
+        <div style="font-size: 3rem; margin-bottom: var(--space-4);">🔕</div>
+        <h3>Aucune notification</h3>
+        <p>Aucune alerte système pour le moment.</p>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    let notifications = [];
+    const notifList = document.getElementById('notifList');
+    const emptyState = document.getElementById('emptyState');
+    const sidebarBadge = document.getElementById('sidebarBadge');
+
+    // Load notifications (Demo data if empty)
+    const storedNotifs = localStorage.getItem('notifications_admin');
+    if (storedNotifs) {
+      notifications = JSON.parse(storedNotifs);
+    } else {
+      notifications = [
+        {
+          id: 1,
+          title: 'Nouveau signalement #145',
+          body: 'Un nouveau signalement "Lampe cassée" a été soumis à Kara Nord.',
+          time: 'Il y a 10 minutes',
+          read: false,
+          type: 'alert'
+        },
+        {
+          id: 2,
+          title: 'Inscription nouvel agent',
+          body: 'Un nouvel agent demande validation de son compte.',
+          time: 'Il y a 1 heure',
+          read: false,
+          type: 'user'
+        },
+        {
+          id: 3,
+          title: 'Rapport mensuel généré',
+          body: 'Le rapport d\'activité du mois de Janvier est disponible.',
+          time: 'Hier, 08:00',
+          read: true,
+          type: 'system'
+        }
+      ];
+      saveNotifs();
+    }
+
+    let currentFilter = 'all';
+
+    function renderNotifs() {
+      const filtered = currentFilter === 'all'
+        ? notifications
+        : notifications.filter(n => !n.read);
+
+      notifList.innerHTML = '';
+
+      if (filtered.length === 0) {
+        notifList.style.display = 'none';
+        emptyState.style.display = 'block';
+      } else {
+        notifList.style.display = 'block';
+        emptyState.style.display = 'none';
+
+        filtered.forEach(n => {
+          const item = document.createElement('div');
+          item.className = `notification-item ${n.read ? '' : 'unread'}`;
+          item.onclick = () => markRead(n.id);
+
+          const icon = getIcon(n.type);
+
+          item.innerHTML = `
+          <div class="notif-icon">${icon}</div>
+          <div class="notif-content">
+            <div class="notif-header">
+              <span class="notif-title">${n.title}</span>
+              <span class="notif-time">${n.time}</span>
+            </div>
+            <div class="notif-body">${n.body}</div>
+          </div>
+        `;
+          notifList.appendChild(item);
+        });
+      }
+
+      updateBadge();
+    }
+
+    function getIcon(type) {
+      if (type === 'alert') return '🚨';
+      if (type === 'user') return '👤';
+      return '📊';
+    }
+
+    function markRead(id) {
+      const notif = notifications.find(n => n.id === id);
+      if (notif && !notif.read) {
+        notif.read = true;
+        saveNotifs();
+        renderNotifs();
+      }
+    }
+
+    function markAllRead() {
+      notifications.forEach(n => n.read = true);
+      saveNotifs();
+      renderNotifs();
+    }
+
+    function filterNotifs(filter) {
+      currentFilter = filter;
+
+      // UI toggle
+      document.querySelectorAll('.notif-tab').forEach(t => t.classList.remove('active'));
+      if (filter === 'all') document.getElementById('tabAll').classList.add('active');
+      else document.getElementById('tabUnread').classList.add('active');
+
+      renderNotifs();
+    }
+
+    function updateBadge() {
+      const unreadCount = notifications.filter(n => !n.read).length;
+      if (unreadCount > 0) {
+        sidebarBadge.style.display = 'inline-block';
+        sidebarBadge.textContent = unreadCount;
+      } else {
+        sidebarBadge.style.display = 'none';
+      }
+    }
+
+    function saveNotifs() {
+      localStorage.setItem('notifications_admin', JSON.stringify(notifications));
+    }
+
+    // Initial render
+    renderNotifs();
+
+    // Mobile menu
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        overlay.classList.toggle('active');
+      });
+    }
+    if (overlay) {
+      overlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        overlay.classList.remove('active');
+      });
+    }
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      window.location.href = '../login.html';
+    }
+  </script>
+
+</body>
+
+</html>

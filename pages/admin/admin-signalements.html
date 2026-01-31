@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Gestion des signalements – KARAALERT</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="../../assets/css/variables.css">
+  <link rel="stylesheet" href="../../assets/css/base.css">
+  <link rel="stylesheet" href="../../assets/css/layout.css">
+  <link rel="stylesheet" href="../../assets/css/components.css">
+  <link rel="stylesheet" href="../../assets/css/animations.css">
+  <link rel="stylesheet" href="../../assets/css/dashboard.css">
+
+  <style>
+    .toolbar {
+      background: var(--white);
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: var(--space-6);
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: var(--space-4);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-row+.toolbar-row {
+      margin-top: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: 1px solid var(--neutral-100);
+    }
+
+    .bulk-actions {
+      display: flex;
+      gap: var(--space-2);
+      align-items: center;
+    }
+
+    .bulk-actions-label {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+      font-weight: var(--font-medium);
+    }
+
+    .results-count {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+      margin-left: auto;
+    }
+
+    .signalement-grid {
+      display: grid;
+      gap: var(--space-4);
+    }
+
+    .signalement-row {
+      background: var(--white);
+      border-radius: var(--radius-lg);
+      padding: var(--space-6);
+      box-shadow: var(--shadow-sm);
+      transition: all var(--transition-base);
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .signalement-row:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .signalement-checkbox {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .signalement-content {
+      display: grid;
+      grid-template-columns: 80px 1fr 150px 120px 120px;
+      gap: var(--space-4);
+      align-items: center;
+    }
+
+    .signalement-id {
+      font-weight: var(--font-bold);
+      color: var(--primary-blue);
+    }
+
+    .signalement-info h4 {
+      margin: 0 0 var(--space-1) 0;
+      font-size: var(--text-base);
+      color: var(--neutral-900);
+    }
+
+    .signalement-info p {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+    }
+
+    .signalement-meta {
+      font-size: var(--text-sm);
+      color: var(--neutral-600);
+    }
+
+    .signalement-actions {
+      display: flex;
+      gap: var(--space-2);
+    }
+
+    .status-select {
+      padding: var(--space-2) var(--space-3);
+      border: 1px solid var(--neutral-300);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      transition: all var(--transition-base);
+    }
+
+    .status-select:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+      box-shadow: 0 0 0 3px rgba(0, 119, 190, 0.1);
+    }
+
+    @media (max-width: 1024px) {
+      .signalement-content {
+        grid-template-columns: 1fr;
+        gap: var(--space-2);
+      }
+
+      .signalement-row {
+        grid-template-columns: auto 1fr;
+      }
+
+      .signalement-actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- DASHBOARD LAYOUT -->
+  <div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <img src="../../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+        <h2 class="sidebar-title">KARAALERT</h2>
+        <span style="font-size: var(--text-xs); color: var(--neutral-500);">Admin</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="admin-dashboard.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+        <a href="admin-signalements.html" class="sidebar-nav-item active">
+          <span class="sidebar-nav-icon">📍</span>
+          <span>Signalements</span>
+        </a>
+        <a href="adminUser.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">👥</span>
+          <span>Utilisateurs</span>
+        </a>
+        <a href="adminAnnonces.html" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">📢</span>
+          <span>Annonces</span>
+        </a>
+        <a href="adminNotif.html" class="sidebar-nav-item notification-badge" data-count="5">
+          <span class="sidebar-nav-icon">🔔</span>
+          <span>Notifications</span>
+        </a>
+        <a href="#" class="sidebar-nav-item">
+          <span class="sidebar-nav-icon">⚙️</span>
+          <span>Paramètres</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-menu">
+          <div class="user-avatar" style="background: var(--status-rejected);">AD</div>
+          <div class="user-info">
+            <div class="user-name">Admin Kara</div>
+            <div class="user-role">Administrateur</div>
+          </div>
+        </div>
+        <a href="../login.html" class="btn btn-ghost" style="width: 100%; margin-top: var(--space-3);"
+          onclick="logout()">
+          Déconnexion
+        </a>
+      </div>
+    </aside>
+
+    <!-- SIDEBAR OVERLAY (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-main">
+
+      <!-- HEADER -->
+      <div class="dashboard-header">
+        <div>
+          <button class="menu-toggle" id="menuToggle">
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+          <h1 class="dashboard-title">Gestion des signalements</h1>
+        </div>
+      </div>
+
+      <!-- TOOLBAR -->
+      <div class="toolbar animate-fadeInUp">
+        <div class="toolbar-row">
+          <input type="text" id="searchInput" class="form-input search-input"
+            placeholder="🔍 Rechercher par titre, ID, quartier..." style="flex: 1; min-width: 300px;">
+
+          <select id="filterStatus" class="form-select filter-select">
+            <option value="Tous">Tous les statuts</option>
+            <option value="En attente">En attente</option>
+            <option value="En cours">En cours</option>
+            <option value="Résolu">Résolu</option>
+            <option value="Rejeté">Rejeté</option>
+          </select>
+
+          <select id="filterCategorie" class="form-select filter-select">
+            <option value="Tous">Toutes catégories</option>
+            <option value="voirie">Voirie</option>
+            <option value="eclairage">Éclairage</option>
+            <option value="dechets">Déchets</option>
+            <option value="eau">Eau</option>
+            <option value="environnement">Environnement</option>
+            <option value="securite">Sécurité</option>
+          </select>
+
+          <select id="filterQuartier" class="form-select filter-select">
+            <option value="Tous">Tous quartiers</option>
+            <option value="Djida">Djida</option>
+            <option value="Tomdè">Tomdè</option>
+            <option value="Tchitchao">Tchitchao</option>
+            <option value="Kpéré">Kpéré</option>
+            <option value="Plateau">Plateau</option>
+          </select>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="bulk-actions">
+            <span class="bulk-actions-label">Actions groupées :</span>
+            <button class="btn btn-sm btn-outline" onclick="bulkUpdateStatus('En cours')">
+              Marquer en cours
+            </button>
+            <button class="btn btn-sm btn-outline" onclick="bulkUpdateStatus('Résolu')">
+              Marquer résolu
+            </button>
+            <button class="btn btn-sm btn-outline" onclick="bulkDelete()">
+              Supprimer
+            </button>
+          </div>
+          <span class="results-count" id="resultsCount">0 signalement(s)</span>
+        </div>
+      </div>
+
+      <!-- SIGNALEMENTS LIST -->
+      <div class="signalement-grid" id="signalementsList">
+        <!-- Rows will be injected here -->
+      </div>
+
+      <!-- EMPTY STATE -->
+      <div class="empty-state" id="emptyState" style="display: none;">
+        <div class="empty-state-icon">📭</div>
+        <h3 class="empty-state-title">Aucun signalement trouvé</h3>
+        <p class="empty-state-description">Essayez de modifier vos filtres de recherche</p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/main.js"></script>
+  <script>
+    // Mobile menu toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (menuToggle) {
+      menuToggle.addEventListener('click', () => {
+        sidebar.classList.toggle('active');
+        sidebarOverlay.classList.toggle('active');
+        menuToggle.classList.toggle('active');
+      });
+    }
+
+    if (sidebarOverlay) {
+      sidebarOverlay.addEventListener('click', () => {
+        sidebar.classList.remove('active');
+        sidebarOverlay.classList.remove('active');
+        menuToggle.classList.remove('active');
+      });
+    }
+
+    // Load all signalements
+    let allSignalements = [];
+
+    // Collect from all users
+    Object.keys(localStorage).forEach(key => {
+      if (key.startsWith('signalements_')) {
+        const userSignalements = JSON.parse(localStorage.getItem(key)) || [];
+        allSignalements = allSignalements.concat(userSignalements);
+      }
+    });
+
+    // Also get global signalements
+    const globalSignalements = JSON.parse(localStorage.getItem('signalements')) || [];
+    allSignalements = allSignalements.concat(globalSignalements);
+
+    // Demo data if empty
+    if (allSignalements.length === 0) {
+      allSignalements = [
+        { id: 1, titre: 'Nid de poule Rue Principale', categorie: 'voirie', quartier: 'Djida', statut: 'En cours', date: '28 Jan 2026', urgence: 'Haute', description: 'Grand nid de poule devant l\'école primaire' },
+        { id: 2, titre: 'Éclairage défectueux', categorie: 'eclairage', quartier: 'Tomdè', statut: 'Résolu', date: '27 Jan 2026', urgence: 'Moyenne', description: 'Lampadaire éteint depuis 3 jours' },
+        { id: 3, titre: 'Ordures non collectées', categorie: 'dechets', quartier: 'Tchitchao', statut: 'En attente', date: '30 Jan 2026', urgence: 'Faible', description: 'Accumulation de déchets depuis une semaine' },
+        { id: 4, titre: 'Fuite d\'eau', categorie: 'eau', quartier: 'Kpéré', statut: 'En cours', date: '29 Jan 2026', urgence: 'Haute', description: 'Fuite importante sur la conduite principale' },
+        { id: 5, titre: 'Arbre tombé', categorie: 'environnement', quartier: 'Plateau', statut: 'Résolu', date: '26 Jan 2026', urgence: 'Moyenne', description: 'Arbre tombé bloquant la route' },
+        { id: 6, titre: 'Trottoir cassé', categorie: 'voirie', quartier: 'Djida', statut: 'En attente', date: '30 Jan 2026', urgence: 'Faible', description: 'Trottoir endommagé devant le marché' },
+        { id: 7, titre: 'Lampadaire cassé', categorie: 'eclairage', quartier: 'Tomdè', statut: 'En cours', date: '29 Jan 2026', urgence: 'Moyenne', description: 'Lampadaire vandalisé' },
+        { id: 8, titre: 'Dépotoir sauvage', categorie: 'dechets', quartier: 'Tchitchao', statut: 'Résolu', date: '25 Jan 2026', urgence: 'Haute', description: 'Décharge sauvage à nettoyer' },
+      ];
+    }
+
+    let selectedIds = new Set();
+
+    // Filters
+    const searchInput = document.getElementById('searchInput');
+    const filterStatus = document.getElementById('filterStatus');
+    const filterCategorie = document.getElementById('filterCategorie');
+    const filterQuartier = document.getElementById('filterQuartier');
+
+    // Render function
+    function renderSignalements() {
+      const listContainer = document.getElementById('signalementsList');
+      const emptyState = document.getElementById('emptyState');
+      const resultsCount = document.getElementById('resultsCount');
+
+      const searchTerm = searchInput.value.toLowerCase();
+      const statusFilter = filterStatus.value;
+      const categorieFilter = filterCategorie.value;
+      const quartierFilter = filterQuartier.value;
+
+      const filtered = allSignalements.filter(s => {
+        const matchesSearch = !searchTerm ||
+          s.titre.toLowerCase().includes(searchTerm) ||
+          s.id.toString().includes(searchTerm) ||
+          (s.quartier && s.quartier.toLowerCase().includes(searchTerm));
+
+        const matchesStatus = statusFilter === 'Tous' || s.statut === statusFilter;
+        const matchesCategorie = categorieFilter === 'Tous' || s.categorie === categorieFilter;
+        const matchesQuartier = quartierFilter === 'Tous' || s.quartier === quartierFilter;
+
+        return matchesSearch && matchesStatus && matchesCategorie && matchesQuartier;
+      });
+
+      listContainer.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyState.style.display = 'block';
+        listContainer.style.display = 'none';
+      } else {
+        emptyState.style.display = 'none';
+        listContainer.style.display = 'grid';
+
+        filtered.reverse().forEach(s => {
+          const row = document.createElement('div');
+          row.className = 'signalement-row';
+
+          const badgeClass = s.statut === 'Résolu' ? 'badge-resolved' :
+            s.statut === 'En cours' ? 'badge-progress' :
+              s.statut === 'Rejeté' ? 'badge-rejected' :
+                'badge-pending';
+
+          row.innerHTML = `
+        <input 
+          type="checkbox" 
+          class="signalement-checkbox" 
+          data-id="${s.id}"
+          ${selectedIds.has(s.id) ? 'checked' : ''}
+        >
+        
+        <div class="signalement-content">
+          <div class="signalement-id">#${s.id}</div>
+          
+          <div class="signalement-info">
+            <h4>${s.titre}</h4>
+            <p>${s.description ? s.description.substring(0, 60) + '...' : 'Pas de description'}</p>
+          </div>
+          
+          <div class="signalement-meta">
+            <div><strong>Catégorie:</strong> ${s.categorie || 'N/A'}</div>
+            <div><strong>Quartier:</strong> ${s.quartier || 'N/A'}</div>
+          </div>
+          
+          <div>
+            <span class="badge ${badgeClass}">${s.statut}</span>
+            <div style="font-size: var(--text-xs); color: var(--neutral-500); margin-top: var(--space-1);">
+              ${s.date}
+            </div>
+          </div>
+          
+          <select class="status-select" onchange="updateStatus(${s.id}, this.value)">
+            <option value="En attente" ${s.statut === 'En attente' ? 'selected' : ''}>En attente</option>
+            <option value="En cours" ${s.statut === 'En cours' ? 'selected' : ''}>En cours</option>
+            <option value="Résolu" ${s.statut === 'Résolu' ? 'selected' : ''}>Résolu</option>
+            <option value="Rejeté" ${s.statut === 'Rejeté' ? 'selected' : ''}>Rejeté</option>
+          </select>
+        </div>
+        
+        <div class="signalement-actions">
+          <button class="btn btn-sm btn-outline" onclick="viewSignalement(${s.id})">
+            Voir
+          </button>
+        </div>
+      `;
+
+          listContainer.appendChild(row);
+        });
+
+        // Add checkbox listeners
+        document.querySelectorAll('.signalement-checkbox').forEach(cb => {
+          cb.addEventListener('change', (e) => {
+            const id = parseInt(e.target.dataset.id);
+            if (e.target.checked) {
+              selectedIds.add(id);
+            } else {
+              selectedIds.delete(id);
+            }
+          });
+        });
+      }
+
+      resultsCount.textContent = `${filtered.length} signalement(s)`;
+    }
+
+    // Update status
+    function updateStatus(id, newStatus) {
+      const signalement = allSignalements.find(s => s.id === id);
+      if (signalement) {
+        signalement.statut = newStatus;
+
+        // Update in localStorage
+        localStorage.setItem('signalements', JSON.stringify(allSignalements));
+
+        showToast(`Statut mis à jour: ${newStatus}`, 'success');
+        renderSignalements();
+      }
+    }
+
+    // Bulk actions
+    function bulkUpdateStatus(newStatus) {
+      if (selectedIds.size === 0) {
+        showToast('Veuillez sélectionner au moins un signalement', 'warning');
+        return;
+      }
+
+      selectedIds.forEach(id => {
+        const signalement = allSignalements.find(s => s.id === id);
+        if (signalement) {
+          signalement.statut = newStatus;
+        }
+      });
+
+      localStorage.setItem('signalements', JSON.stringify(allSignalements));
+      showToast(`${selectedIds.size} signalement(s) mis à jour`, 'success');
+      selectedIds.clear();
+      renderSignalements();
+    }
+
+    function bulkDelete() {
+      if (selectedIds.size === 0) {
+        showToast('Veuillez sélectionner au moins un signalement', 'warning');
+        return;
+      }
+
+      if (confirm(`Supprimer ${selectedIds.size} signalement(s) ?`)) {
+        allSignalements = allSignalements.filter(s => !selectedIds.has(s.id));
+        localStorage.setItem('signalements', JSON.stringify(allSignalements));
+        showToast(`${selectedIds.size} signalement(s) supprimé(s)`, 'success');
+        selectedIds.clear();
+        renderSignalements();
+      }
+    }
+
+    function viewSignalement(id) {
+      window.location.href = `admin-signalDetail.html?id=${id}`;
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', renderSignalements);
+    filterStatus.addEventListener('change', renderSignalements);
+    filterCategorie.addEventListener('change', renderSignalements);
+    filterQuartier.addEventListener('change', renderSignalements);
+
+    // Initial render
+    renderSignalements();
+
+    function logout() {
+      localStorage.removeItem('currentUser');
+      sessionStorage.clear();
+      window.location.href = '../login.html';
+    }
+
+    // Protection
+    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+    if (!currentUser) {
+      window.location.href = '../login.html';
+    } else if (currentUser.role !== 'admin') {
+      window.location.href = '../citoyen/citoyen-dashboard.html';
+    }
+  </script>
+
+</body>
+
+</html>
